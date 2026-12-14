@@ -1186,3 +1186,189 @@
     run(lab.dataset.start || 'rev');
   })(labs[z]);
 })();
+
+/* ---------- Lesson 15: the ArrayList lab (add / add(i) / get / set / remove / size) and the remove-while-looping lab ---------- */
+(function(){
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function fmt(a){ return '[' + a.join(', ') + ']'; }
+  function q(s){ return '"' + s + '"'; }
+  // hits: green, diffs: amber, gone: index drawn as a ghost
+  function row(label, a, hits, diffs, note, wide){
+    var r = el('div', 'row');
+    r.appendChild(el('span', 'who', label));
+    var s = el('div', 'strip arr' + (wide ? ' wide' : ''));
+    a.forEach(function(v, i){
+      var on = hits.indexOf(i) !== -1, df = diffs.indexOf(i) !== -1;
+      var c = el('div', 'cell' + (on ? ' hit' : '') + (df ? ' diff' : ''), String(v));
+      c.appendChild(el('span', 'ix' + (on || df ? ' on' : ''), String(i)));
+      s.appendChild(c);
+    });
+    if (!a.length) s.appendChild(el('div', 'cell ghost', ' '));
+    r.appendChild(s);
+    if (note) r.appendChild(el('span', 'got', note));
+    return r;
+  }
+  function range(from, to){ var r = []; for (var i = from; i < to; i++) r.push(i); return r; }
+
+  /* the ArrayList<String> lab */
+  var labs = document.querySelectorAll('.lab[data-mode="alist"]');
+  for (var z = 0; z < labs.length; z++) (function(lab){
+    function f(id){ return lab.querySelector('[data-f="' + id + '"]'); }
+    var view = lab.querySelector('.lab-view'), code = lab.querySelector('.lab-code');
+    var out = lab.querySelector('.lab-out'), why = lab.querySelector('.lab-why');
+    var list = null, src = null;
+
+    function parse(){
+      var raw = f('vals').value.trim();
+      if (raw === src && list) return true;
+      var parts = raw === '' ? [] : raw.split(','), a = [];
+      for (var i = 0; i < parts.length; i++){
+        var p = parts[i].trim();
+        if (p === '') { why.textContent = 'Two commas in a row: every element needs a word.'; return false; }
+        a.push(p);
+      }
+      if (a.length > 9){ why.textContent = 'Keep it to 9 words or fewer for the picture.'; return false; }
+      list = a; src = raw; return true;
+    }
+    function sync(){ src = list.join(', '); f('vals').value = src; }
+    function show(lines, text, bad, note, rows){
+      code.textContent = lines.join('\n');
+      out.textContent = '';
+      if (text) out.appendChild(document.createTextNode(text));
+      if (bad){ if (text) out.appendChild(document.createTextNode('\n')); out.appendChild(el('span', 'bad', bad)); }
+      why.textContent = note;
+      view.textContent = '';
+      var w = el('div', 'steps ixs');
+      rows.forEach(function(r){ w.appendChild(r); });
+      view.appendChild(w);
+    }
+    function oob(i, n){ return 'Exception in thread "main" java.lang.IndexOutOfBoundsException: Index ' + i + ' out of bounds for length ' + n; }
+    function oobAdd(i, n){ return 'Exception in thread "main" java.lang.IndexOutOfBoundsException: Index: ' + i + ', Size: ' + n; }
+
+    function run(act){
+      if (!parse()) return;
+      var raw = f('idx').value.trim();
+      var i = /^-?\d+$/.test(raw) ? parseInt(raw, 10) : 0;
+      var item = f('item').value.trim() || 'Rize';
+      var n = list.length, before = list.slice(), old;
+      var badIx = i < 0 || i >= n;
+      if (act === 'add'){
+        list.push(item); sync();
+        show(['cities.add(' + q(item) + ');', 'System.out.println(cities);'], fmt(list), '',
+          'Added at the end, at index ' + n + '. Nothing moved. size() went from ' + n + ' to ' + list.length + '.',
+          [row('before', before, [], [], 'size ' + n, true), row('after', list.slice(), [n], [], 'size ' + list.length, true)]);
+      } else if (act === 'ins'){
+        if (i < 0 || i > n){
+          show(['cities.add(' + i + ', ' + q(item) + ');'], '', oobAdd(i, n),
+            'add(index, item) accepts 0 to size() = ' + n + '. Index ' + n + ' would mean "at the end"; ' + i + ' leaves a hole, so Java refuses.',
+            [row('cities', before, [], [], 'size ' + n, true)]);
+          return;
+        }
+        list.splice(i, 0, item); sync();
+        show(['cities.add(' + i + ', ' + q(item) + ');', 'System.out.println(cities);'], fmt(list), '',
+          i === n ? 'Index ' + i + ' = size(), so this is the same as add(' + q(item) + '): nothing had to move.'
+                  : q(item) + ' went into box ' + i + '. Amber: the ' + (n - i) + ' element' + (n - i === 1 ? '' : 's') + ' that moved one box to the right; each index grew by 1.',
+          [row('before', before, [], range(i, n), 'size ' + n, true), row('after', list.slice(), [i], range(i + 1, n + 1), 'size ' + list.length, true)]);
+      } else if (act === 'get'){
+        if (badIx){
+          show(['System.out.println(cities.get(' + i + '));'], '', oob(i, n), 'Valid indexes for get: 0 to size() - 1 = ' + (n - 1) + '.', [row('cities', before, [], [], 'size ' + n, true)]);
+          return;
+        }
+        show(['System.out.println(cities.get(' + i + '));'], list[i], '', 'get only reads. The list did not change.', [row('cities', before, [i], [], '', true)]);
+      } else if (act === 'set'){
+        if (badIx){
+          show(['String old = cities.set(' + i + ', ' + q(item) + ');'], '', oob(i, n), 'set replaces a box that exists: 0 to size() - 1 = ' + (n - 1) + '. It never makes a new box.', [row('cities', before, [], [], 'size ' + n, true)]);
+          return;
+        }
+        old = list[i]; list[i] = item; sync();
+        show(['String old = cities.set(' + i + ', ' + q(item) + ');', 'System.out.println(old);', 'System.out.println(cities);'], old + '\n' + fmt(list), '',
+          'Box ' + i + ' now holds ' + q(item) + '. set handed back the word it replaced, ' + q(old) + '. Nothing moved; size() is still ' + n + '.',
+          [row('before', before, [], [i], '', true), row('after', list.slice(), [i], [], 'old = ' + q(old), true)]);
+      } else if (act === 'rem'){
+        if (badIx){
+          show(['String gone = cities.remove(' + i + ');'], '', oob(i, n), 'Valid indexes for remove: 0 to size() - 1 = ' + (n - 1) + '.', [row('cities', before, [], [], 'size ' + n, true)]);
+          return;
+        }
+        old = list.splice(i, 1)[0]; sync();
+        show(['String gone = cities.remove(' + i + ');', 'System.out.println(gone);', 'System.out.println(cities);'], old + '\n' + fmt(list), '',
+          q(old) + ' came out, and remove handed it back. ' + (i === n - 1 ? 'It was the last one, so nothing moved.' : 'Amber: the ' + (n - 1 - i) + ' element' + (n - 1 - i === 1 ? '' : 's') + ' after it moved one box to the left; each index shrank by 1.'),
+          [row('before', before, [], [i], 'size ' + n, true), row('after', list.slice(), [], range(i, n - 1), 'size ' + list.length, true)]);
+      } else if (act === 'size'){
+        show(['System.out.println(cities.size());'], String(n), '', 'size() with parentheses: it is a method. The last index is size() - 1 = ' + (n - 1) + '.', [row('cities', before, [], [], '', true)]);
+      }
+    }
+    lab.querySelectorAll('[data-act]').forEach(function(b){ b.addEventListener('click', function(){ run(b.dataset.act); }); });
+    f('vals').addEventListener('change', function(){ src = null; if (parse()){ show(['System.out.println(cities);'], fmt(list), '', 'New list, size ' + list.length + '.', [row('cities', list.slice(), [], [], '', true)]); } });
+    if (parse()) show(['System.out.println(cities);'], fmt(list), '', 'Pick a method. Then try index -1, or an index equal to size().', [row('cities', list.slice(), [], [], 'size ' + list.length, true)]);
+  })(labs[z]);
+
+  /* removing the even numbers: four loops */
+  var rl = document.querySelectorAll('.lab[data-mode="rmloop"]');
+  for (var y = 0; y < rl.length; y++) (function(lab){
+    var inp = lab.querySelector('[data-f="vals"]');
+    var view = lab.querySelector('.lab-view'), code = lab.querySelector('.lab-code');
+    var out = lab.querySelector('.lab-out'), why = lab.querySelector('.lab-why');
+    var CODE = {
+      fwd: ['for (int i = 0; i < numbers.size(); i++) {', '    if (numbers.get(i) % 2 == 0) {', '        numbers.remove(i);', '    }', '}'],
+      fix: ['for (int i = 0; i < numbers.size(); i++) {', '    if (numbers.get(i) % 2 == 0) {', '        numbers.remove(i);', '        i--;', '    }', '}'],
+      back: ['for (int i = numbers.size() - 1; i >= 0; i--) {', '    if (numbers.get(i) % 2 == 0) {', '        numbers.remove(i);', '    }', '}'],
+      whl: ['int i = 0;', 'while (i < numbers.size()) {', '    if (numbers.get(i) % 2 == 0) {', '        numbers.remove(i);', '    }', '    else {', '        i++;', '    }', '}']
+    };
+    function parse(){
+      var raw = inp.value.trim(), parts = raw === '' ? [] : raw.split(','), a = [];
+      for (var i = 0; i < parts.length; i++){
+        var p = parts[i].trim();
+        if (!/^-?\d+$/.test(p)) { why.textContent = '"' + p + '" is not a whole number. This is an ArrayList<Integer>.'; return null; }
+        a.push(parseInt(p, 10));
+      }
+      if (a.length > 10){ why.textContent = 'Keep it to 10 numbers or fewer for the picture.'; return null; }
+      return a;
+    }
+    function even(v){ return v % 2 === 0; }
+    function run(act){
+      var a = parse(); if (!a) return;
+      var rows = [row('start', a.slice(), [], [], 'size ' + a.length)], i, missed = [], checked = 0, v;
+      if (act === 'fwd' || act === 'fix' || act === 'whl'){
+        i = 0;
+        while (i < a.length){
+          v = a[i]; checked++;
+          if (even(v)){
+            var snap = a.slice();
+            a.splice(i, 1);
+            var note = v + ' even: remove(' + i + ')';
+            if (act === 'fwd' && i < a.length){ note += '; ' + a[i] + ' slides into box ' + i + ' and i moves past it'; if (even(a[i])) missed.push(a[i]); }
+            if (act === 'fix') note += '; i-- so box ' + i + ' is checked again';
+            if (act === 'whl') note += '; i stays ' + i;
+            rows.push(row('i = ' + i, snap, [], [i], note));
+            if (act === 'fwd') i++;
+          } else {
+            rows.push(row('i = ' + i, a.slice(), [i], [], v + ' odd: keep'));
+            i++;
+          }
+        }
+      } else {
+        for (i = a.length - 1; i >= 0; i--){
+          v = a[i]; checked++;
+          if (even(v)){ rows.push(row('i = ' + i, a.slice(), [], [i], v + ' even: remove(' + i + '); only boxes already checked move')); a.splice(i, 1); }
+          else rows.push(row('i = ' + i, a.slice(), [i], [], v + ' odd: keep'));
+        }
+      }
+      var left = a.filter(even);
+      rows.push(row('end', a.slice(), [], [], left.length ? 'still even: ' + left.join(', ') : 'no even numbers left'));
+      code.textContent = CODE[act].concat(['System.out.println(numbers);']).join('\n');
+      out.textContent = fmt(a);
+      why.textContent = act === 'fwd'
+        ? (left.length ? 'Wrong answer: ' + left.join(', ') + ' survived. After each remove the next number slides back into box i, and i++ jumps over it.' : 'Right answer this time, but only by luck: no even number came straight after another even number. Try 2, 4, 4, 7.')
+        : (act === 'fix' ? 'i-- undoes the i++ that is coming, so the box that just received a new number is checked again. ' : act === 'back' ? 'Going backwards, a remove only moves numbers that were already checked. ' : 'i grows only when nothing was removed. ') + 'The list was checked ' + checked + ' times.';
+      view.textContent = '';
+      var w = el('div', 'steps ixs'); rows.forEach(function(r){ w.appendChild(r); }); view.appendChild(w);
+    }
+    lab.querySelectorAll('[data-act]').forEach(function(b){ b.addEventListener('click', function(){ run(b.dataset.act); }); });
+    run(lab.dataset.start || 'fwd');
+  })(rl[y]);
+})();

@@ -945,3 +945,7 @@ ol.plain li{margin-bottom:6px;}
 .strip.arr.narrow{--cw:1.9rem;margin-bottom:.4rem;}
 .strip.arr.narrow + .strip-cap{margin-top:0;}
 .fig-arc{fill:none;stroke:var(--accent);stroke-width:1.6;}
+
+/* lesson 15: ArrayList lab rows fit the lab box */
+.lab .steps .strip.arr.wide{--cw:5.1rem;}
+.lab .steps .strip.arr.wide .cell{font-size:.8rem;}
