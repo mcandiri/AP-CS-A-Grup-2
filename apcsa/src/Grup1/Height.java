@@ -83,9 +83,9 @@ public class Height {
 		simplify();
 	}
 	// toString --> string representation .... 
-//	public String toString() {
-//		return this.feet + " ft. " + inches + " inc.";
-//	}
+	public String toString() {
+		return this.feet + " ft. " + inches + " inc.";
+	}
 	
 	
 	

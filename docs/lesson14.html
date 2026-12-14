@@ -1,0 +1,1911 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AP CS-A Grup 2 — Lesson 14: arrays of objects and exam algorithms. A Height[] array, null boxes, toString in a loop, max with a getter, for-each over objects, adding a whole array of heights; every pair with a nested loop, FizzBuzz into a String[]; and five algorithms to know for the exam: neighbours, the longest streak, the mode, rotating, and merging two sorted arrays.">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">%E2%98%95</text></svg>'>
+<title>Lesson 14 · Arrays of Objects &amp; Exam Algorithms — AP CS-A Grup 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap">
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<div class="wrap">
+
+  <a class="backlink" href="./">← All lessons</a>
+
+  <header class="masthead">
+    <p class="eyebrow">AP CS-A · Grup 2 · Lesson 14</p>
+    <h1>Arrays of Objects &amp; Exam Algorithms</h1>
+    <p class="deck">So far our arrays held numbers and words. An array can hold anything, including objects we wrote ourselves: a whole team of <code class="inl">Height</code>s in one variable. Then we look at every <em>pair</em> in an array with a loop inside a loop, fill a <code class="inl">String[]</code> with FizzBuzz, and finish with five algorithms that come up again and again in exam questions: neighbours, the longest streak, the most common value, rotating, and merging two sorted arrays into one. Last, we turn it around and put an array <em>inside</em> a class, as a private field.</p>
+    <ul class="facts">
+      <li>2 files</li>
+      <li>Java</li>
+      <li>34 questions</li>
+      <li>Every output verified</li>
+    </ul>
+  </header>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#oa">37 · Arrays of objects</a></li>
+        <li><a class="sub" href="#oa-what">An array of Heights</a></li>
+        <li><a class="sub" href="#oa-null">new Height[4]: four nulls</a></li>
+        <li><a class="sub" href="#oa-fill">Filling the boxes</a></li>
+        <li><a class="sub" href="#oa-share">Two names, one object</a></li>
+        <li><a class="sub" href="#oa-print">Printing with toString</a></li>
+        <li><a class="sub" href="#oa-max">Max with a getter</a></li>
+        <li><a class="sub" href="#oa-tall">Who is the tallest?</a></li>
+        <li><a class="sub" href="#oa-each">for-each over objects</a></li>
+        <li><a class="sub" href="#oa-sum">Adding up a whole array</a></li>
+        <li><a class="sub" href="#p37">Practice</a></li>
+        <li><a href="#nb">38 · Pairs and FizzBuzz</a></li>
+        <li><a class="sub" href="#nb-pairs">Every pair: i and j</a></li>
+        <li><a class="sub" href="#nb-j">Why j = i + 1</a></li>
+        <li><a class="sub" href="#nb-try">Try it: isDuplicates</a></li>
+        <li><a class="sub" href="#nb-fizz">FizzBuzz into a String[]</a></li>
+        <li><a class="sub" href="#nb-order">Why 15 comes first</a></li>
+        <li><a class="sub" href="#nb-print">printArr for Strings</a></li>
+        <li><a class="sub" href="#p38">Practice</a></li>
+        <li><a href="#ex">Exam algorithms</a></li>
+        <li><a class="sub" href="#ex-pairs">1 · Neighbours</a></li>
+        <li><a class="sub" href="#ex-streak">2 · The longest streak</a></li>
+        <li><a class="sub" href="#ex-mode">3 · The mode</a></li>
+        <li><a class="sub" href="#ex-rot">4 · Rotate and shift</a></li>
+        <li><a class="sub" href="#ex-merge">5 · Merging two sorted arrays</a></li>
+        <li><a class="sub" href="#ex-lab">The algorithm lab</a></li>
+        <li><a class="sub" href="#pex">Practice</a></li>
+        <li><a href="#cl">An array inside a class</a></li>
+        <li><a class="sub" href="#cl-why">A step log</a></li>
+        <li><a class="sub" href="#cl-ctor">The constructor makes the array</a></li>
+        <li><a class="sub" href="#cl-guard">The methods guard the array</a></li>
+        <li><a class="sub" href="#cl-team">A class with an array of objects</a></li>
+        <li><a class="sub" href="#pcl">Practice</a></li>
+        <li><a href="#life">In real life</a></li>
+        <li><a href="#ap">AP-style questions</a></li>
+        <li><a href="#words">Words</a></li>
+        <li><a href="#recap">Recap</a></li>
+      </ol>
+    </nav>
+
+    <main>
+
+      <!-- ============ PART 37 ============ -->
+      <section class="lesson" id="oa">
+        <div class="lesson-head">
+          <span class="lesson-no">Part 37 · Lesson37.java</span>
+          <h2 class="lesson-title">Arrays of Objects</h2>
+        </div>
+
+        <div class="note note--sum">
+          <span class="tag">In this lesson</span>
+          <ul class="plain">
+            <li><strong>Arrays of objects</strong>: a <code class="inl">Height[]</code>, why its boxes start as <code class="inl">null</code>, and how a box and a variable can point to the same object.</li>
+            <li><strong>Loops over objects</strong>: printing with <code class="inl">toString</code>, the max with <code class="inl">getFeet()</code>, for-each over objects, and adding a whole array with <code class="inl">addHeight</code>.</li>
+            <li><strong>Every pair</strong> with a nested loop, and <strong>FizzBuzz</strong> returned as a <code class="inl">String[]</code> (Part 38).</li>
+            <li><strong>Five exam algorithms</strong>: neighbours, the longest streak, the mode, rotate, merge.</li>
+            <li><strong>An array inside a class</strong>: a private array field, made in the constructor, used by methods; and a partially filled array of objects with a <code class="inl">count</code>.</li>
+          </ul>
+        </div>
+
+        <h3 id="oa-what">An array of Heights</h3>
+
+        <p>In Lesson 12 an array was a row of boxes of one type: <code class="inl">int[]</code>, <code class="inl">double[]</code>, <code class="inl">String[]</code>. The type can be any class, including one we wrote. <code class="inl">Height[]</code> is “an array of Heights”, exactly as <code class="inl">String[]</code> is “an array of Strings”. Think of a basketball coach who keeps the heights of the whole team: four separate variables <code class="inl">h1</code>, <code class="inl">h2</code>, <code class="inl">h3</code>, <code class="inl">h4</code> do not scale to a team of fifteen, and you cannot loop over four names. One array can be looped over.</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Lesson37.java</span></div>
+          <pre class="code"><code>Height h1 = new Height(6,19);
+Height h2 = new Height(12);
+Height h4 = new Height();
+
+Height[] heights = new Height[4];
+
+heights[0] = h1;
+heights[1] = h2;
+heights[2] = h4 ;
+heights[3] = new Height(8,5);
+
+
+for(int i=0 ; i&lt; heights.length ; i++) {
+    System.out.println(heights[i]);
+}
+
+
+int maxFeet = heights[0].getFeet();
+for(int i=0 ; i&lt; heights.length ; i++) {
+    if(heights[i].getFeet() &gt; maxFeet) {
+        maxFeet =heights[i].getFeet();
+    }
+}
+
+System.out.println(maxFeet);
+
+
+for( Height h : heights) {
+    System.out.println(h);
+}
+
+Height h5 = new Height(0,0);
+
+for(int i=0 ; i&lt; heights.length ; i++) {
+    h5.addHeight(heights[i]);
+}
+
+System.out.println(h5);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>Hi
+7 ft. 7 inc.
+1 ft. 0 inc.
+99 ft. 11 inc.
+8 ft. 5 inc.
+99
+7 ft. 7 inc.
+1 ft. 0 inc.
+99 ft. 11 inc.
+8 ft. 5 inc.
+116 ft. 11 inc.</pre></div>
+        </div>
+
+        <p>The first line, <code class="inl">Hi</code>, is not from any loop. It is printed by <code class="inl">new Height(12)</code>: that constructor ends with <code class="inl">System.out.println("Hi");</code> (Lesson 9). Constructors run when the object is made, so “Hi” comes out on line 2 of <code class="inl">main</code>, before the array even exists. The other constructors print nothing.</p>
+
+        <h3 id="oa-null">new Height[4]: four nulls</h3>
+
+        <p><code class="inl">new Height[4]</code> makes an array with four boxes. It does <strong>not</strong> make four Heights. Each box can <em>refer</em> to a Height, and at the start it refers to nothing: its value is <code class="inl">null</code>. That is the default for every object type, the same <code class="inl">null</code> as the default of a <code class="inl">String</code> field in Lesson 8. A new <code class="inl">int[]</code> starts as zeros; a new <code class="inl">String[]</code> or <code class="inl">Height[]</code> starts as nulls.</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>An empty array of objects</span></div>
+          <pre class="code"><code>Height[] hs = new Height[3];
+System.out.println(hs[0]);
+System.out.println(hs.length);
+Lesson38.printArr(new String[2]);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>null
+3
+{null, null}</pre></div>
+        </div>
+
+        <div class="strip-wrap">
+          <div class="strip arr wide">
+            <div class="cell ghost">null<span class="ix">0</span></div>
+            <div class="cell ghost">null<span class="ix">1</span></div>
+            <div class="cell ghost">null<span class="ix">2</span></div>
+            <div class="cell ghost">null<span class="ix">3</span></div>
+          </div>
+          <span class="strip-cap">new Height[4]: four boxes, zero Height objects, no constructor has run</span>
+        </div>
+
+        <p>Printing <code class="inl">null</code> is safe; it prints the word. Calling a method on it is not. There is no object, so there is nothing to ask for its feet:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>A method call on an empty box</span></div>
+          <pre class="code"><code>Height[] hs = new Height[3];
+System.out.println(hs[0].getFeet());</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre><span class="err">Exception in thread "main" java.lang.NullPointerException</span></pre></div>
+        </div>
+
+        <div class="note note--trap">
+          <span class="tag">Watch out</span>
+          <p>An array of objects has two steps: <code class="inl">new Height[4]</code> makes the boxes, then <code class="inl">new Height(…)</code> makes each object to put in them. Forget the second step and every <code class="inl">heights[i].getFeet()</code> is a <span class="err">NullPointerException</span>. A box left empty in the middle is just as dangerous: the loop crashes when it reaches it.</p>
+        </div>
+
+        <h3 id="oa-fill">Filling the boxes</h3>
+
+        <p>The file fills the four boxes in two ways. Boxes 0, 1 and 2 get Heights that already have a name (<code class="inl">heights[0] = h1;</code>). Box 3 gets a brand-new Height with no other name at all (<code class="inl">heights[3] = new Height(8,5);</code>): the only way to reach that one is <code class="inl">heights[3]</code>.</p>
+
+        <figure class="fig">
+          <svg viewBox="0 0 660 270" role="img" aria-label="The variable heights points to an array of four boxes. Box 0 points to a Height of 7 ft 7, which h1 also points to. Box 1 points to 1 ft 0, also pointed to by h2. Box 2 points to 99 ft 11, also pointed to by h4. Box 3 points to 8 ft 5, which has no other name.">
+            <defs>
+              <marker id="ar14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+              </marker>
+            </defs>
+            <rect class="fig-box" x="20" y="24" width="90" height="38" rx="6"/>
+            <text class="fig-m" x="65" y="47" text-anchor="middle">heights</text>
+            <line x1="110" y1="43" x2="168" y2="43" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar14)"/>
+            <rect class="fig-cond" x="170" y="24" width="80" height="38"/>
+            <rect class="fig-cond" x="250" y="24" width="80" height="38"/>
+            <rect class="fig-cond" x="330" y="24" width="80" height="38"/>
+            <rect class="fig-cond" x="410" y="24" width="80" height="38"/>
+            <circle cx="210" cy="43" r="3.5" fill="currentColor"/>
+            <circle cx="290" cy="43" r="3.5" fill="currentColor"/>
+            <circle cx="370" cy="43" r="3.5" fill="currentColor"/>
+            <circle cx="450" cy="43" r="3.5" fill="currentColor"/>
+            <text class="fig-lbl" x="210" y="16" text-anchor="middle">[0]</text>
+            <text class="fig-lbl" x="290" y="16" text-anchor="middle">[1]</text>
+            <text class="fig-lbl" x="370" y="16" text-anchor="middle">[2]</text>
+            <text class="fig-lbl" x="450" y="16" text-anchor="middle">[3]</text>
+            <line x1="210" y1="47" x2="85" y2="128" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar14)"/>
+            <line x1="290" y1="47" x2="245" y2="128" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar14)"/>
+            <line x1="370" y1="47" x2="405" y2="128" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar14)"/>
+            <line x1="450" y1="47" x2="565" y2="128" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar14)"/>
+            <rect class="fig-hit" x="30" y="130" width="110" height="52" rx="8"/>
+            <rect class="fig-hit" x="190" y="130" width="110" height="52" rx="8"/>
+            <rect class="fig-hit" x="350" y="130" width="110" height="52" rx="8"/>
+            <rect class="fig-hit" x="510" y="130" width="110" height="52" rx="8"/>
+            <text class="fig-lbl" x="85" y="148" text-anchor="middle">Height</text>
+            <text class="fig-lbl" x="245" y="148" text-anchor="middle">Height</text>
+            <text class="fig-lbl" x="405" y="148" text-anchor="middle">Height</text>
+            <text class="fig-lbl" x="565" y="148" text-anchor="middle">Height</text>
+            <text class="fig-m" x="85" y="170" text-anchor="middle">7 ft 7</text>
+            <text class="fig-m" x="245" y="170" text-anchor="middle">1 ft 0</text>
+            <text class="fig-m" x="405" y="170" text-anchor="middle">99 ft 11</text>
+            <text class="fig-m" x="565" y="170" text-anchor="middle">8 ft 5</text>
+            <rect class="fig-box" x="55" y="222" width="60" height="34" rx="6"/>
+            <rect class="fig-box" x="215" y="222" width="60" height="34" rx="6"/>
+            <rect class="fig-box" x="375" y="222" width="60" height="34" rx="6"/>
+            <text class="fig-m" x="85" y="243" text-anchor="middle">h1</text>
+            <text class="fig-m" x="245" y="243" text-anchor="middle">h2</text>
+            <text class="fig-m" x="405" y="243" text-anchor="middle">h4</text>
+            <line x1="85" y1="222" x2="85" y2="186" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar14)"/>
+            <line x1="245" y1="222" x2="245" y2="186" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar14)"/>
+            <line x1="405" y1="222" x2="405" y2="186" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar14)"/>
+            <text class="fig-lbl" x="565" y="243" text-anchor="middle">no other name</text>
+          </svg>
+          <figcaption>The array holds four references (Lesson 10), not four Heights. The Heights live outside it; boxes 0–2 share their object with h1, h2, h4.</figcaption>
+        </figure>
+
+        <p>Notice also what the constructors did. <code class="inl">new Height(6,19)</code> is 6 feet and 19 inches, which <code class="inl">simplify()</code> turns into 7 ft 7 (19 = 12 + 7). <code class="inl">new Height(12)</code> is 12 inches, which is 1 ft 0. <code class="inl">new Height()</code> is the no-argument constructor's 99 ft 11.</p>
+
+        <h3 id="oa-share">Two names, one object</h3>
+
+        <p><code class="inl">heights[0] = h1;</code> does not copy the Height. It copies the <em>reference</em>, just like <code class="inl">b = a</code> in Lesson 10. Now <code class="inl">h1</code> and <code class="inl">heights[0]</code> are two names for one object, and a change made through one name is seen through the other:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Changing h1 changes heights[0]</span></div>
+          <pre class="code"><code>Height h1 = new Height(6,19);
+Height[] heights = new Height[4];
+heights[0] = h1;
+
+h1.add(5);
+System.out.println(heights[0]);
+System.out.println(h1 == heights[0]);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>8 ft. 0 inc.
+true</pre></div>
+        </div>
+
+        <p>We never touched <code class="inl">heights[0]</code>, yet it changed: 7 ft 7 plus 5 inches is 7 ft 12, simplified to 8 ft 0. And <code class="inl">==</code> on two objects asks “is it the same object?” (Lesson 10). It is.</p>
+
+        <div class="note note--rule">
+          <span class="tag">Rule</span>
+          <p>Each box of an object array holds a reference, or <code class="inl">null</code>. <code class="inl">arr[i] = x;</code> makes the box point to the same object as <code class="inl">x</code>; it does not make a copy.</p>
+        </div>
+
+        <h3 id="oa-print">Printing with toString</h3>
+
+        <p>The first loop is Lesson 12's print loop, word for word. What is new is what it prints. <code class="inl">System.out.println(heights[i])</code> is given a Height, and Java prints it by calling its <code class="inl">toString()</code> method (Lesson 11): <code class="inl">feet + " ft. " + inches + " inc."</code>. Without that method, in <code class="inl">Height.java</code>, the same loop would print four lines like <code class="inl">Grup1.Height@1b6d3586</code>, the class name and a hash code. One method in the class makes every loop in every program readable.</p>
+
+        <div class="note note--life">
+          <span class="tag">In real life</span>
+          <p>Your phone's contact list is an array of objects: each element is a Contact with a name, a number, a photo. The list screen is a loop that asks every contact for a short text of itself, the name, which is exactly the job <code class="inl">toString</code> does for a Height.</p>
+        </div>
+
+        <h3 id="oa-max">Max with a getter</h3>
+
+        <p>The max loop is Lesson 13's, with one difference: we cannot compare a Height with <code class="inl">&gt;</code>. <code class="inl">&gt;</code> works on numbers; a Height is an object, and Java does not know what “bigger” means for it.</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Two things that do not compile</span></div>
+          <pre class="code"><code>if (heights[i] &gt; maxFeet)          // a Height is not a number
+if (heights[i].feet &gt; maxFeet)     // feet is private</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre><span class="err">error: bad operand types for binary operator '&gt;'</span>
+<span class="err">error: feet has private access in Height</span></pre></div>
+        </div>
+
+        <p>So the loop asks each object for a number: <code class="inl">heights[i].getFeet()</code>. Read it in two steps, left to right: <code class="inl">heights[i]</code> is a Height, and <code class="inl">.getFeet()</code> asks that Height for its feet. The field is private (Lesson 8), so from Lesson37 the getter is the only way in. On our team that gives 7, 1, 99, 8, and the program prints <code class="inl">99</code>.</p>
+
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="mono">i</th><th class="mono">heights[i]</th><th class="mono">getFeet()</th><th class="mono">maxFeet after</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">start</td><td></td><td></td><td class="mono">7</td></tr>
+              <tr><td class="mono">0</td><td class="mono">7 ft. 7 inc.</td><td class="mono">7</td><td class="mono">7</td></tr>
+              <tr><td class="mono">1</td><td class="mono">1 ft. 0 inc.</td><td class="mono">1</td><td class="mono">7</td></tr>
+              <tr><td class="mono">2</td><td class="mono">99 ft. 11 inc.</td><td class="mono">99</td><td class="mono"><b>99</b></td></tr>
+              <tr><td class="mono">3</td><td class="mono">8 ft. 5 inc.</td><td class="mono">8</td><td class="mono">99</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="oa-tall">Who is the tallest?</h3>
+
+        <p><code class="inl">maxFeet</code> answers “how many feet does the tallest have?”, not “who is the tallest?”. Lesson 13's lesson applies again: to know <em>which</em>, keep the index. There is a second problem: comparing only feet ignores inches. 5 ft 2 and 5 ft 11 both have 5 feet, so <code class="inl">maxFeet</code> cannot tell them apart. Compare the whole height in inches instead (1 foot = 12 inches):</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>The index of the tallest, in total inches</span></div>
+          <pre class="code"><code>int best = 0;
+for (int i = 0; i &lt; heights.length; i++) {
+    int total = heights[i].getFeet() * 12 + heights[i].getInches();
+    int bestTotal = heights[best].getFeet() * 12 + heights[best].getInches();
+    if (total &gt; bestTotal) {
+        best = i;
+    }
+}
+System.out.println(best + " " + heights[best]);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>2 99 ft. 11 inc.</pre></div>
+        </div>
+
+        <p>The four totals are 91, 12, 1199 and 101 inches. Index 2 wins, and <code class="inl">heights[best]</code> gives us the whole object, so we can print it, ask it for anything, or change it.</p>
+
+        <h3 id="oa-each">for-each over objects</h3>
+
+        <p>The third loop of the file is a for-each: <code class="inl">for (Height h : heights)</code>, read “for each Height h in heights”. The variable's type is the element type, <code class="inl">Height</code>. It prints the same four lines as the index loop.</p>
+
+        <p>In Lesson 13 we learned that for-each is read only: <code class="inl">item = 99</code> changed only a copy. With objects, look closely at <em>what</em> is copied. <code class="inl">h</code> gets a copy of the box, and the box holds a reference. So <code class="inl">h</code> points to the <em>same</em> Height as the box, exactly like <code class="inl">h1</code> and <code class="inl">heights[0]</code>. Calling a method through <code class="inl">h</code> changes the real object:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>A method call through h changes the object</span></div>
+          <pre class="code"><code>for (Height h : heights) {
+    h.add(1);
+}
+for (Height h : heights) {
+    System.out.println(h);
+}</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>7 ft. 8 inc.
+1 ft. 1 inc.
+100 ft. 0 inc.
+8 ft. 6 inc.</pre></div>
+        </div>
+
+        <p>But giving <code class="inl">h</code> a new object only moves the copy's arrow. The box still points where it did:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>h = new … changes nothing in the array</span></div>
+          <pre class="code"><code>for (Height h : heights) {
+    h = new Height(0, 0);
+}
+for (Height h : heights) {
+    System.out.println(h);
+}</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>7 ft. 7 inc.
+1 ft. 0 inc.
+99 ft. 11 inc.
+8 ft. 5 inc.</pre></div>
+        </div>
+
+        <div class="steps" role="img" aria-label="h is a copy of the reference in box 0, so h.add(1) reaches the same Height. h = new Height(0, 0) only moves h; box 0 still points to the old Height.">
+          <div class="row"><span class="who">h.add(1);</span><div class="strip arr vars"><div class="cell">→ A<span class="ix">heights[0]</span></div><div class="cell">→ A<span class="ix">h</span></div><div class="cell hit">7 ft 8<span class="ix">Height A</span></div></div><span class="got">both arrows reach A: <b>A changes</b></span></div>
+          <div class="row"><span class="who">h = new …;</span><div class="strip arr vars"><div class="cell">→ A<span class="ix">heights[0]</span></div><div class="cell diff">→ B<span class="ix">h</span></div><div class="cell">7 ft 7<span class="ix">Height A</span></div></div><span class="got">only h moves: <b>the array is the same</b></span></div>
+        </div>
+
+        <div class="note note--rule">
+          <span class="tag">Rule</span>
+          <p>for-each over objects: <code class="inl">h.method(…)</code> <strong>does</strong> change the objects in the array, because <code class="inl">h</code> is a copy of the reference, not of the object (Lesson 11). <code class="inl">h = …</code> does <strong>not</strong> change the array. To put a different object in a box you still need <code class="inl">heights[i] = …</code>.</p>
+        </div>
+
+        <h3 id="oa-sum">Adding up a whole array</h3>
+
+        <p>The last loop is a sum, the accumulator of Lesson 3, with objects. For numbers we wrote <code class="inl">int total = 0;</code> and <code class="inl">total += arr[i];</code>. For Heights, the “zero” is a Height of 0 ft 0, and “+=” is <code class="inl">addHeight</code> from Lesson 8, which adds the other Height's feet and inches into this one and simplifies:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>The same loop, one line printed per round</span></div>
+          <pre class="code"><code>Height h5 = new Height(0,0);
+for(int i=0 ; i&lt; heights.length ; i++) {
+    h5.addHeight(heights[i]);
+    System.out.println(h5);
+}</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>7 ft. 7 inc.
+8 ft. 7 inc.
+108 ft. 6 inc.
+116 ft. 11 inc.</pre></div>
+        </div>
+
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="mono">i</th><th>adds</th><th>before simplify</th><th class="mono">h5 after</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">start</td><td></td><td></td><td class="mono">0 ft 0</td></tr>
+              <tr><td class="mono">0</td><td class="mono">7 ft 7</td><td class="mono">7 ft 7</td><td class="mono">7 ft 7</td></tr>
+              <tr><td class="mono">1</td><td class="mono">1 ft 0</td><td class="mono">8 ft 7</td><td class="mono">8 ft 7</td></tr>
+              <tr><td class="mono">2</td><td class="mono">99 ft 11</td><td class="mono">107 ft 18</td><td class="mono"><b>108 ft 6</b></td></tr>
+              <tr><td class="mono">3</td><td class="mono">8 ft 5</td><td class="mono">116 ft 11</td><td class="mono"><b>116 ft 11</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Only <code class="inl">h5</code> changes; the four Heights in the array are just read. And <code class="inl">h5</code> must be created with <code class="inl">new</code> before the loop. <code class="inl">Height h5;</code> alone <span class="err">will not compile</span> (<em>variable h5 might not have been initialized</em>), and <code class="inl">Height h5 = null;</code> compiles but crashes with a <span class="err">NullPointerException</span> at the first <code class="inl">addHeight</code>. An accumulator object has to exist before you can add into it.</p>
+
+        <div class="note note--sum">
+          <span class="tag">In short</span>
+          <p><code class="inl">new Height[4]</code> makes four boxes holding <code class="inl">null</code>; each Height still needs its own <code class="inl">new</code>. A box holds a reference, so <code class="inl">heights[0] = h1</code> shares one object. <code class="inl">println(heights[i])</code> uses <code class="inl">toString</code>. Objects cannot be compared with <code class="inl">&gt;</code>: ask a getter for a number, and keep the index to know which one. In a for-each, <code class="inl">h.add(1)</code> changes the object but <code class="inl">h = new …</code> does not change the array. A sum of objects starts from a real object (<code class="inl">new Height(0,0)</code>) and adds with a method.</p>
+        </div>
+
+        <div class="practice" id="p37">
+          <h3 class="practice-title"><span class="practice-eyebrow">Practice</span>Six questions on Part 37</h3>
+          <p class="practice-lede">Unless a question says otherwise, <code class="inl">heights</code> is the array from Lesson37: 7 ft 7, 1 ft 0, 99 ft 11, 8 ft 5.</p>
+
+          <ol class="qs">
+            <li>
+              <p><code class="inl">Height[] team = new Height[5];</code> What does <code class="inl">System.out.println(team[2]);</code> print, and how many Height objects exist after this line?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><code class="inl">null</code>, and <span class="outline">zero objects</span>. The line makes five empty boxes; no constructor runs.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>What is printed?</p>
+              <div class="ex"><pre class="code"><code>Height h = new Height(5, 10);
+Height[] arr = {h, new Height(6, 0)};
+h.add(3);
+System.out.println(arr[0]);</code></pre></div>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <div class="ex"><div class="out"><span class="out-label">Console</span><pre>6 ft. 1 inc.</pre></div></div>
+                  <p><code class="inl">arr[0]</code> and <code class="inl">h</code> are the same object. 5 ft 10 + 3 inches = 5 ft 13 = 6 ft 1.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>Why does <code class="inl">if (heights[i] &gt; maxFeet)</code> not compile? Fix it.</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><code class="inl">heights[i]</code> is a Height, not a number, and <code class="inl">&gt;</code> only works on numbers (<em>bad operand types</em>). Ask for the number: <code class="inl">if (heights[i].getFeet() &gt; maxFeet)</code>.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>The array is <code class="inl">{new Height(5, 2), new Height(5, 11)}</code>. What does Lesson37's <code class="inl">maxFeet</code> loop print? Can it tell who is taller? Which index does the total-inches loop give?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p>It prints <code class="inl">5</code>, and no: both have 5 feet. The total-inches loop compares 62 with 71 and gives <span class="outline">index 1</span>, the 5 ft 11.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>After <code class="inl">for (Height h : heights) { h.add(1); }</code>, what is <code class="inl">heights[2]</code>? And after <code class="inl">for (Height h : heights) { h = new Height(0, 0); }</code> on the original array?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><code class="inl">100 ft. 0 inc.</code>: the method call reaches the real object (99 ft 11 + 1 inch). In the second loop only <code class="inl">h</code> moves, so <code class="inl">heights[2]</code> is still <code class="inl">99 ft. 11 inc.</code></p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>Write a for-each loop that counts the Heights in <code class="inl">heights</code> with at least 7 feet. What is the count?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <div class="ex"><pre class="code"><code>int count = 0;
+for (Height h : heights) {
+    if (h.getFeet() &gt;= 7) {
+        count++;
+    }
+}
+System.out.println(count);</code></pre><div class="out"><span class="out-label">Console</span><pre>3</pre></div></div>
+                  <p>7, 99 and 8. Counting only reads, so for-each is fine.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============ PART 38 ============ -->
+      <section class="lesson" id="nb">
+        <div class="lesson-head">
+          <span class="lesson-no">Part 38 · Lesson38.java</span>
+          <h2 class="lesson-title">Pairs and FizzBuzz</h2>
+        </div>
+
+        <p>The second file has three methods. <code class="inl">isDuplicates</code> walks through every <em>pair</em> of elements with a loop inside a loop (Lesson 4). <code class="inl">fizzBuzz</code> builds a whole new array and returns it. <code class="inl">printArr</code> is Lesson34's printer, for Strings.</p>
+
+        <h3 id="nb-pairs">Every pair: i and j</h3>
+
+        <div class="ex">
+          <div class="ex-head"><span>Lesson38.java · isDuplicates, as it is in the file</span></div>
+          <pre class="code"><code>public static boolean isDuplicates(int[]arr) {
+    for(int i=0 ; i &lt; arr.length-1 ; i++) {
+        for(int j= i+1; j &lt; arr.length ; j++) {
+            System.out.println(arr[i] + " " + arr[j]);
+//          if(arr[i] == arr[j]) {
+//              return true ;
+//          }
+        }
+    }
+    return false;
+}</code></pre>
+        </div>
+
+        <p>A duplicate is a value that appears twice. To be sure there is none, every element must be compared with every other element. One loop is not enough: Lesson 13's neighbour check, <code class="inl">arr[i]</code> with <code class="inl">arr[i+1]</code>, would miss the two 4s in <code class="inl">{4, 1, 4}</code>, because they are not next to each other. So the outer loop picks one element, <code class="inl">arr[i]</code>, and the inner loop walks through every element <em>after</em> it, <code class="inl">arr[j]</code>. For now the method only prints each pair, so we can see which pairs it visits:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>isDuplicates(new int[]{1, 5, 4})</span></div>
+          <pre class="code"><code>isDuplicates(new int[]{1, 5, 4});</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>1 5
+1 4
+5 4</pre></div>
+        </div>
+
+        <p>The comment block in <code class="inl">main</code> plans the same walk on the 9-element array: <code class="inl">1,5 1,4 1,9 …</code> on the first line, then <code class="inl">5,4 5,9 5,8 …</code> on the second, then <code class="inl">4,9 4,8 …</code>. Each line is one round of the outer loop, and each line is one shorter than the one before.</p>
+
+        <div class="scroll">
+          <table>
+            <thead><tr><th></th><th class="mono">j = 0</th><th class="mono">j = 1</th><th class="mono">j = 2</th><th class="mono">j = 3</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">i = 0</td><td>·</td><td class="mono"><b>0,1</b></td><td class="mono"><b>0,2</b></td><td class="mono"><b>0,3</b></td></tr>
+              <tr><td class="mono">i = 1</td><td>·</td><td>·</td><td class="mono"><b>1,2</b></td><td class="mono"><b>1,3</b></td></tr>
+              <tr><td class="mono">i = 2</td><td>·</td><td>·</td><td>·</td><td class="mono"><b>2,3</b></td></tr>
+              <tr><td class="mono">i = 3</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fig-cap">Four elements: the pairs visited are the triangle above the diagonal, 3 + 2 + 1 = 6 pairs. The last row is empty, which is why the outer loop can stop at <code class="inl">i &lt; arr.length-1</code>.</p>
+
+        <p>How many pairs in general? The first element is compared with <code class="inl">n-1</code> others, the second with <code class="inl">n-2</code>, …, the last with none. For the 9-element array in the file that is 8 + 7 + … + 1 = <strong>36 pairs</strong>, which is <code class="inl">9 × 8 / 2</code>. The number grows fast: 100 elements give 4950 pairs, a million give about half a trillion. That is why nested loops over big arrays are slow.</p>
+
+        <div class="note note--life">
+          <span class="tag">In real life</span>
+          <p>Ten people meet and every two of them shake hands once. How many handshakes? 9 + 8 + … + 1 = 45. That is exactly this loop: <code class="inl">i</code> is the person giving the hand, <code class="inl">j</code> runs over the people <em>after</em> them, so nobody shakes their own hand and no pair shakes twice.</p>
+        </div>
+
+        <h3 id="nb-j">Why j = i + 1</h3>
+
+        <p>Starting the inner loop at <code class="inl">j = i + 1</code> is the key decision. See what happens if it starts at 0, with both loops over the whole array:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>j = 0: every pair twice, and each element with itself</span></div>
+          <pre class="code"><code>int[] arr = {1, 5, 4};
+for (int i = 0; i &lt; arr.length; i++) {
+    for (int j = 0; j &lt; arr.length; j++) {
+        System.out.println(arr[i] + " " + arr[j]);
+    }
+}</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>1 1
+1 5
+1 4
+5 1
+5 5
+5 4
+4 1
+4 5
+4 4</pre></div>
+        </div>
+
+        <p>Nine lines instead of three. <code class="inl">1 5</code> and <code class="inl">5 1</code> are the same pair, checked twice. Worse, <code class="inl">1 1</code>, <code class="inl">5 5</code>, <code class="inl">4 4</code> compare an element with <em>itself</em>, and an element is always equal to itself: a duplicate check built on these loops would say “duplicate!” for every array.</p>
+
+        <div class="note note--rule">
+          <span class="tag">Rule</span>
+          <p>Every pair once: <code class="inl">for (int i = 0; i &lt; arr.length - 1; i++)</code> and inside it <code class="inl">for (int j = i + 1; j &lt; arr.length; j++)</code>. <code class="inl">j</code> starts after <code class="inl">i</code>, so no element meets itself and no pair comes twice.</p>
+        </div>
+
+        <h3 id="nb-try">Try it: isDuplicates</h3>
+
+        <div class="note note--task">
+          <span class="tag">Try it</span>
+          <p>In the file the comparison is still a comment, so <code class="inl">isDuplicates</code> prints pairs and always returns <code class="inl">false</code>. Finish the method so that it returns <code class="inl">true</code> as soon as two equal values are found, and <code class="inl">false</code> only when no pair is equal. Do not print the pairs any more. Test it on the file's array <code class="inl">{1, 5, 4, 9, 8, 2, 6, 0, 7}</code>, on <code class="inl">{4, 1, 4}</code>, and on an empty array. Think about where <code class="inl">return true</code> and <code class="inl">return false</code> belong (Lesson 13's “return early” pattern). We will compare answers in class.</p>
+        </div>
+
+        <h3 id="nb-fizz">FizzBuzz into a String[]</h3>
+
+        <p>FizzBuzz is a counting game: count from 1, but say <strong>Fizz</strong> for multiples of 3, <strong>Buzz</strong> for multiples of 5, and <strong>FizzBuzz</strong> for multiples of both. The comment in the file shows the start: <code class="inl">1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz</code>. The method does not print the words; it puts them into a new <code class="inl">String[]</code> and <em>returns</em> the array.</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Lesson38.java · fizzBuzz</span></div>
+          <pre class="code"><code>public static String[] fizzBuzz(int start, int end) {
+    String[] arr = new String[end - start +1];
+
+    for(int i=0 ; i &lt; arr.length ; i++) {
+        if( start % 15 == 0) {
+            arr[i] = "FizzBuzz";
+        }
+        else if(start % 5 == 0) {
+            arr[i] = "Buzz";
+        }
+        else if(start % 3 == 0) {
+            arr[i] = "Fizz";
+        }
+        else {
+            arr[i] = start + "" ;
+        }
+        start++;
+    }
+
+    return arr;
+}</code></pre>
+        </div>
+
+        <div class="anat" role="img" aria-label="public static String[] fizzBuzz(int start, int end): the return type is String[], an array of Strings; two int parameters.">
+          <div class="pc"><code>public static</code><small>called from main</small></div>
+          <div class="pc key"><code>String[]</code><small>it returns a whole array</small></div>
+          <div class="pc"><code>fizzBuzz</code><small>the name</small></div>
+          <div class="pc"><code>(int start, int end)</code><small>the range of numbers</small></div>
+        </div>
+
+        <p>Four ideas, one per line of the method:</p>
+
+        <ul class="plain">
+          <li><strong>The size, <code class="inl">end - start + 1</code>.</strong> From 1 to 6 there are 6 numbers, not 6 − 1 = 5: both ends count. This is the fencepost of Lesson 13 again (the comment <code class="inl">// 1,6  1 2 3 4 5 6</code> is the check). Without the <code class="inl">+ 1</code> nothing crashes, but the last number is quietly lost: <code class="inl">fizzBuzz(1, 15)</code> would stop at 14 and never say FizzBuzz.</li>
+          <li><strong>Two counters.</strong> <code class="inl">i</code> is the box, 0, 1, 2, …; <code class="inl">start</code> is the number being said, and <code class="inl">start++</code> at the end of each round moves it on. Box <code class="inl">i</code> always holds the word for the number <code class="inl">start</code>, which is <code class="inl">i</code> places after the first one.</li>
+          <li><strong><code class="inl">start + ""</code></strong> turns the int into a String (Lesson 6: <code class="inl">+</code> with a String joins). The boxes are Strings, so <code class="inl">arr[i] = start;</code> <span class="err">will not compile</span> (<em>incompatible types: int cannot be converted to String</em>).</li>
+          <li><strong><code class="inl">return arr;</code></strong> hands the whole filled array back. In <code class="inl">main</code>, <code class="inl">String[] arr2 = fizzBuzz(1, 40);</code> catches it in a variable of the same type.</li>
+        </ul>
+
+        <div class="ex">
+          <div class="ex-head"><span>Lesson38.java · main</span></div>
+          <pre class="code"><code>String[] arr2 =  fizzBuzz(1, 40);
+
+printArr(arr2);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{1, 2, Fizz, 4, Buzz, Fizz, 7, 8, Fizz, Buzz, 11, Fizz, 13, 14, FizzBuzz, 16, 17, Fizz, 19, Buzz, Fizz, 22, 23, Fizz, Buzz, 26, Fizz, 28, 29, FizzBuzz, 31, 32, Fizz, 34, Buzz, Fizz, 37, 38, Fizz, Buzz}</pre></div>
+        </div>
+
+        <p>The range does not have to start at 1. <code class="inl">fizzBuzz(10, 16)</code> makes 7 boxes, and box 0 is the word for 10:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Another range</span></div>
+          <pre class="code"><code>printArr(fizzBuzz(10, 16));</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{Buzz, 11, Fizz, 13, 14, FizzBuzz, 16}</pre></div>
+        </div>
+
+        <div class="steps ixs" role="img" aria-label="fizzBuzz(10, 16): box i holds the word for start = 10 + i. Box 0 Buzz, box 1 11, box 2 Fizz, box 3 13, box 4 14, box 5 FizzBuzz, box 6 16.">
+          <div class="row"><span class="who">start</span><div class="strip arr"><div class="cell sp">10</div><div class="cell sp">11</div><div class="cell sp">12</div><div class="cell sp">13</div><div class="cell sp">14</div><div class="cell sp">15</div><div class="cell sp">16</div></div><span class="got">the number said</span></div>
+          <div class="row"><span class="who">arr[i]</span><div class="strip arr wide"><div class="cell diff">Buzz<span class="ix">0</span></div><div class="cell">11<span class="ix">1</span></div><div class="cell hit">Fizz<span class="ix">2</span></div><div class="cell">13<span class="ix">3</span></div><div class="cell">14<span class="ix">4</span></div><div class="cell hit">FizzBuzz<span class="ix">5</span></div><div class="cell">16<span class="ix">6</span></div></div><span class="got">16 − 10 + 1 = 7 boxes</span></div>
+        </div>
+
+        <div class="note note--life">
+          <span class="tag">History</span>
+          <p>FizzBuzz began as a children's game for practising division: players sit in a circle and count, and whoever says a number instead of “Fizz” is out. In 2007 a programmer named Imran Ghory wrote that many people applying for programming jobs could not write it, and the game became the most famous small interview question in the world. It is not hard. It tests exactly what this file tests: a loop, <code class="inl">%</code>, and putting the <code class="inl">if</code>s in the right order.</p>
+        </div>
+
+        <h3 id="nb-order">Why 15 comes first</h3>
+
+        <p>The order of an <code class="inl">if / else if</code> chain matters (Lesson 2): the first true condition wins, and the rest are skipped. 15 is a multiple of 3 <em>and</em> of 5. If the <code class="inl">% 3</code> test comes first, 15 says “Fizz” and the FizzBuzz test is never reached:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>The wrong order</span></div>
+          <pre class="code"><code>if (start % 3 == 0)        arr[i] = "Fizz";
+else if (start % 5 == 0)   arr[i] = "Buzz";
+else if (start % 15 == 0)  arr[i] = "FizzBuzz";   // never reached
+else                       arr[i] = start + "";</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{13, 14, Fizz}</pre></div>
+        </div>
+
+        <p>That is <code class="inl">fizzBuzz(13, 15)</code> with the chain turned around: no error, just a wrong word. The rule is the same as for grades in Lesson 2: in an <code class="inl">else if</code> chain, the most special case goes first.</p>
+
+        <div class="note note--rule">
+          <span class="tag">Rule</span>
+          <p>Check the case that satisfies <em>both</em> conditions first (<code class="inl">% 15</code>, or <code class="inl">% 3 == 0 &amp;&amp; % 5 == 0</code>), then the single ones. A method can return an array: <code class="inl">String[]</code> in the header, <code class="inl">return arr;</code> at the end, and the size of a range is <code class="inl">end - start + 1</code>.</p>
+        </div>
+
+        <h3 id="nb-print">printArr for Strings</h3>
+
+        <div class="ex">
+          <div class="ex-head"><span>Lesson38.java · printArr</span></div>
+          <pre class="code"><code>public static void printArr(String[] arr) {
+    System.out.print("{");
+    for(int i=0 ; i &lt; arr.length ; i++) {
+        if(i &lt; arr.length-1)
+            System.out.print(arr[i] + ", ") ;
+        else
+            System.out.print(arr[i]);
+    }
+    System.out.println("}");
+}</code></pre>
+        </div>
+
+        <p>Line for line, this is Lesson34's <code class="inl">printArr</code>; only the parameter type changed, <code class="inl">int[]</code> to <code class="inl">String[]</code>. Why write it again? Because the types must match: <code class="inl">Lesson34.printArr(arr2)</code> <span class="err">will not compile</span> (<em>incompatible types: String[] cannot be converted to int[]</em>). An <code class="inl">int[]</code> and a <code class="inl">String[]</code> are different types, even though the loop inside is the same.</p>
+
+        <div class="note note--sum">
+          <span class="tag">In short</span>
+          <p>To compare every pair once: outer <code class="inl">i</code> to <code class="inl">length-1</code>, inner <code class="inl">j</code> from <code class="inl">i+1</code>; n elements give n(n−1)/2 pairs. <code class="inl">j = 0</code> compares elements with themselves and every pair twice. <code class="inl">fizzBuzz</code> makes a <code class="inl">String[]</code> of size <code class="inl">end - start + 1</code>, keeps two counters (<code class="inl">i</code> for the box, <code class="inl">start</code> for the number), checks <code class="inl">% 15</code> first, and returns the array. A <code class="inl">printArr(int[])</code> cannot print a <code class="inl">String[]</code>.</p>
+        </div>
+
+        <div class="practice" id="p38">
+          <h3 class="practice-title"><span class="practice-eyebrow">Practice</span>Six questions on Part 38</h3>
+
+          <ol class="qs">
+            <li>
+              <p>How many lines does the file's <code class="inl">isDuplicates</code> print for <code class="inl">{1, 5, 4, 9}</code>? Write them.</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <div class="ex"><div class="out"><span class="out-label">Console</span><pre>1 5
+1 4
+1 9
+5 4
+5 9
+4 9</pre></div></div>
+                  <p>3 + 2 + 1 = <span class="outline">6</span> = 4 × 3 / 2.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>A student writes the inner loop as <code class="inl">for (int j = 0; j &lt; arr.length; j++)</code> and the outer one to <code class="inl">arr.length</code>. Name two things that go wrong in a duplicate check.</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p>Every element is compared with itself (<code class="inl">i == j</code>), so it always finds a “duplicate”. And every pair is compared twice (1,5 and 5,1).</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>What does <code class="inl">printArr(fizzBuzz(9, 12))</code> print?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <div class="ex"><div class="out"><span class="out-label">Console</span><pre>{Fizz, Buzz, 11, Fizz}</pre></div></div>
+                  <p>12 − 9 + 1 = 4 boxes, for 9, 10, 11, 12.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>The chain in <code class="inl">fizzBuzz</code> is written with the <code class="inl">% 3</code> test first and the <code class="inl">% 15</code> test last. What is the word in the box for 30?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><span class="outline">Fizz</span>. 30 % 3 == 0 is true first, and the rest of the chain is skipped.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>The size is written <code class="inl">new String[end - start]</code>. Does <code class="inl">fizzBuzz(1, 15)</code> crash? What is its length and its last element?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p>No crash: the loop goes to <code class="inl">arr.length</code>. Length 14, last element <code class="inl">14</code>. FizzBuzz is lost.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>Why is <code class="inl">arr[i] = start + "";</code> written with <code class="inl">+ ""</code>? What happens without it?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p>The boxes are Strings and <code class="inl">start</code> is an int. Joining with <code class="inl">""</code> makes a String. Without it: <span class="err">will not compile</span>, <em>incompatible types: int cannot be converted to String</em>.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============ EXAM ALGORITHMS ============ -->
+      <section class="lesson" id="ex">
+        <div class="lesson-head">
+          <span class="lesson-no">Exam toolkit · beyond the files</span>
+          <h2 class="lesson-title">Five Algorithms for the Exam</h2>
+        </div>
+
+        <p>Exam questions about arrays are rarely “find the max”. They are small variations on a handful of patterns, and once you have seen a pattern, the question is half solved. Here are five that come up again and again. Every one uses only what you know: an index loop, <code class="inl">if</code>, <code class="inl">while</code>, and a few variables that remember something. For each: the problem, the idea by hand, the code, a trace, and the trap.</p>
+
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Pattern</th><th>The question sounds like</th><th>What you remember</th></tr></thead>
+            <tbody>
+              <tr><td>1 · neighbours</td><td>“how many times did it go up?”, “the biggest jump”</td><td><code class="inl">arr[i]</code> and <code class="inl">arr[i+1]</code></td></tr>
+              <tr><td>2 · longest streak</td><td>“the longest run of equal values: which, how long, where?”</td><td>current length, best length, best start</td></tr>
+              <tr><td>3 · mode</td><td>“the value that appears most often”</td><td>a count per element, the best count</td></tr>
+              <tr><td>4 · rotate / shift</td><td>“move every element one place left / right”</td><td>the one element that falls off</td></tr>
+              <tr><td>5 · merge</td><td>“two sorted arrays into one sorted array”</td><td>one index in each array, one in the result</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 1 -->
+        <h3 id="ex-pairs">1 · Neighbours: up, down, the biggest jump</h3>
+
+        <div class="note note--task">
+          <span class="tag">Problem</span>
+          <p>A week of noon temperatures is <code class="inl">{12, 15, 14, 18, 25, 24, 30}</code>. On how many days did it get warmer than the day before? What was the biggest one-day rise, and on which day did it start?</p>
+        </div>
+
+        <p><strong>By hand.</strong> Write the difference between each day and the next in the gaps: +3, −1, +4, +7, −1, +6. Seven days, six gaps. Count the positive gaps (4), and find the biggest (+7, from index 3 to index 4).</p>
+
+        <div class="strip-wrap">
+          <div class="strip arr narrow">
+            <div class="cell">12</div><div class="cell sp">+3</div>
+            <div class="cell">15</div><div class="cell sp">−1</div>
+            <div class="cell">14</div><div class="cell sp">+4</div>
+            <div class="cell">18</div><div class="cell hit">+7</div>
+            <div class="cell">25</div><div class="cell sp">−1</div>
+            <div class="cell">24</div><div class="cell sp">+6</div>
+            <div class="cell">30</div>
+          </div>
+          <span class="strip-cap">temps[i+1] − temps[i] in each gap · the biggest, +7, starts at index 3</span>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head"><span>Neighbours</span></div>
+          <pre class="code"><code>int[] temps = {12, 15, 14, 18, 25, 24, 30};
+int rises = 0;
+int bigJump = temps[1] - temps[0];
+int jumpDay = 0;
+for (int i = 0; i &lt; temps.length - 1; i++) {
+    int diff = temps[i + 1] - temps[i];
+    if (diff &gt; 0) {
+        rises++;
+    }
+    if (diff &gt; bigJump) {
+        bigJump = diff;
+        jumpDay = i;
+    }
+}
+System.out.println(rises + " " + bigJump + " " + jumpDay);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>4 7 3</pre></div>
+        </div>
+
+        <p>It is <code class="inl">isIncreasing</code>'s loop from Lesson 13, with a counter and a max inside. <code class="inl">bigJump</code> starts at the first real difference, not at 0, for the same reason max never starts at 0: if the temperature only fell all week, the biggest “rise” would be a negative number, and 0 would be a value that is not there.</p>
+
+        <div class="note note--trap">
+          <span class="tag">Watch out</span>
+          <p>Anything with <code class="inl">arr[i + 1]</code> stops at <code class="inl">i &lt; arr.length - 1</code>. An array of n values has n − 1 gaps. And “went up” means <code class="inl">diff &gt; 0</code>: on <code class="inl">{5, 5, 6}</code> there is one rise, not two, because 5 to 5 is no change.</p>
+        </div>
+
+        <!-- 2 -->
+        <h3 id="ex-streak">2 · The longest streak</h3>
+
+        <div class="note note--task">
+          <span class="tag">Problem</span>
+          <p>In an array, a <strong>streak</strong> (or run) is a group of equal values standing next to each other. Find the longest streak: <em>which value</em> it is made of, <em>how long</em> it is, and <em>at which index it starts</em>. For <code class="inl">{3, 3, 7, 7, 7, 2, 7, 7, 5, 5, 5, 5, 1}</code> the answer is: value 5, length 4, starting at index 8.</p>
+        </div>
+
+        <div class="strip-wrap">
+          <div class="strip arr">
+            <div class="cell">3<span class="ix">0</span></div>
+            <div class="cell">3<span class="ix">1</span></div>
+            <div class="cell diff">7<span class="ix">2</span></div>
+            <div class="cell diff">7<span class="ix">3</span></div>
+            <div class="cell diff">7<span class="ix">4</span></div>
+            <div class="cell">2<span class="ix">5</span></div>
+            <div class="cell">7<span class="ix">6</span></div>
+            <div class="cell">7<span class="ix">7</span></div>
+            <div class="cell hit">5<span class="ix on">8</span></div>
+            <div class="cell hit">5<span class="ix on">9</span></div>
+            <div class="cell hit">5<span class="ix on">10</span></div>
+            <div class="cell hit">5<span class="ix on">11</span></div>
+            <div class="cell">1<span class="ix">12</span></div>
+          </div>
+          <span class="strip-cap">streaks: 3·3 | 7·7·7 | 2 | 7·7 | 5·5·5·5 | 1 · amber was the best for a while, green wins</span>
+        </div>
+
+        <p><strong>By hand.</strong> Walk along with a finger and count out loud: “one, two” for the 3s; a 7 is different, so start again at “one”, “two, three”; the 2 is different, “one”; and so on. Keep two numbers in your head: the count of the streak you are in (<code class="inl">curLen</code>), and the best count so far (<code class="inl">bestLen</code>). The moment the current count beats the best, remember where this streak started.</p>
+
+        <p><strong>What repeats.</strong> For each <code class="inl">i</code> from 1: is <code class="inl">arr[i]</code> the same as the one before, <code class="inl">arr[i - 1]</code>? If yes, the streak grows; if not, a new streak of length 1 begins. Then, every round, compare with the best. Where does the streak start? If it ends at <code class="inl">i</code> and is <code class="inl">curLen</code> long, it started at <code class="inl">i - curLen + 1</code>.</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>The longest streak</span></div>
+          <pre class="code"><code>int[] arr = {3, 3, 7, 7, 7, 2, 7, 7, 5, 5, 5, 5, 1};
+int bestLen = 1;
+int bestStart = 0;
+int curLen = 1;
+for (int i = 1; i &lt; arr.length; i++) {
+    if (arr[i] == arr[i - 1]) {
+        curLen++;
+    } else {
+        curLen = 1;
+    }
+    if (curLen &gt; bestLen) {
+        bestLen = curLen;
+        bestStart = i - curLen + 1;
+    }
+}
+System.out.println("value " + arr[bestStart] + ", length " + bestLen + ", starts at " + bestStart);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>value 5, length 4, starts at 8</pre></div>
+        </div>
+
+        <ul class="plain">
+          <li><strong>Why start at <code class="inl">i = 1</code>?</strong> Each round looks back at <code class="inl">arr[i - 1]</code>; at <code class="inl">i = 0</code> that would be <code class="inl">arr[-1]</code>. Element 0 is the first streak, length 1, which is why all three variables start at 1, 0, 1.</li>
+          <li><strong>The value is not stored.</strong> <code class="inl">bestStart</code> is an index, and the value is always <code class="inl">arr[bestStart]</code>. Lesson 13's lesson again: the index carries everything.</li>
+          <li><strong>The check is outside the if/else</strong>, so it runs every round, including the very last one.</li>
+        </ul>
+
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="mono">i</th><th class="mono">arr[i-1], arr[i]</th><th>same?</th><th class="mono">curLen</th><th class="mono">bestLen</th><th class="mono">bestStart</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">start</td><td></td><td></td><td class="mono">1</td><td class="mono">1</td><td class="mono">0</td></tr>
+              <tr><td class="mono">1</td><td class="mono">3, 3</td><td>yes</td><td class="mono">2</td><td class="mono"><b>2</b></td><td class="mono"><b>0</b></td></tr>
+              <tr><td class="mono">2</td><td class="mono">3, 7</td><td>no</td><td class="mono">1</td><td class="mono">2</td><td class="mono">0</td></tr>
+              <tr><td class="mono">3</td><td class="mono">7, 7</td><td>yes</td><td class="mono">2</td><td class="mono">2</td><td class="mono">0</td></tr>
+              <tr><td class="mono">4</td><td class="mono">7, 7</td><td>yes</td><td class="mono">3</td><td class="mono"><b>3</b></td><td class="mono"><b>2</b></td></tr>
+              <tr><td class="mono">5</td><td class="mono">7, 2</td><td>no</td><td class="mono">1</td><td class="mono">3</td><td class="mono">2</td></tr>
+              <tr><td class="mono">6</td><td class="mono">2, 7</td><td>no</td><td class="mono">1</td><td class="mono">3</td><td class="mono">2</td></tr>
+              <tr><td class="mono">7</td><td class="mono">7, 7</td><td>yes</td><td class="mono">2</td><td class="mono">3</td><td class="mono">2</td></tr>
+              <tr><td class="mono">8</td><td class="mono">7, 5</td><td>no</td><td class="mono">1</td><td class="mono">3</td><td class="mono">2</td></tr>
+              <tr><td class="mono">9</td><td class="mono">5, 5</td><td>yes</td><td class="mono">2</td><td class="mono">3</td><td class="mono">2</td></tr>
+              <tr><td class="mono">10</td><td class="mono">5, 5</td><td>yes</td><td class="mono">3</td><td class="mono">3</td><td class="mono">2</td></tr>
+              <tr><td class="mono">11</td><td class="mono">5, 5</td><td>yes</td><td class="mono">4</td><td class="mono"><b>4</b></td><td class="mono"><b>8</b></td></tr>
+              <tr><td class="mono">12</td><td class="mono">5, 1</td><td>no</td><td class="mono">1</td><td class="mono">4</td><td class="mono">8</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>At <code class="inl">i = 10</code> the 5s tie with the 7s at length 3, and <code class="inl">3 &gt; 3</code> is false, so the 7s keep the lead for one more round. With <code class="inl">&gt;</code> the <em>first</em> of two equally long streaks wins; with <code class="inl">&gt;=</code> the <em>last</em>, exactly like ties in Lesson 13. On <code class="inl">{4, 4, 9, 9, 1}</code>, <code class="inl">&gt;</code> gives the 4s at index 0 and <code class="inl">&gt;=</code> gives the 9s at index 2.</p>
+
+        <p><strong>The trap.</strong> A natural-looking version checks the best only when a streak <em>ends</em>, inside the <code class="inl">else</code>:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Checking only when the streak breaks</span></div>
+          <pre class="code"><code>for (int i = 1; i &lt; arr.length; i++) {
+    if (arr[i] == arr[i - 1]) {
+        curLen++;
+    } else {
+        if (curLen &gt; bestLen) {
+            bestLen = curLen;
+            bestStart = i - curLen;
+        }
+        curLen = 1;
+    }
+}
+// on {1, 2, 2, 3, 3, 3}</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>value 2, length 2, starts at 1</pre></div>
+        </div>
+
+        <p>The right answer is the three 3s. But the array <em>ends</em> inside that streak; nothing different ever comes after it, so the <code class="inl">else</code> never runs for it and it is never checked. On our first array this version happens to work, because a 1 comes after the 5s. A bug that hides on some inputs is the worst kind. Checking every round, outside the <code class="inl">if/else</code>, never misses the last streak.</p>
+
+        <div class="note note--rule">
+          <span class="tag">Rule</span>
+          <p>Longest streak: <code class="inl">curLen</code>, <code class="inl">bestLen</code>, <code class="inl">bestStart</code> start at 1, 1, 0; loop from <code class="inl">i = 1</code>; same as <code class="inl">arr[i-1]</code> → <code class="inl">curLen++</code>, else <code class="inl">curLen = 1</code>; then, every round, if <code class="inl">curLen &gt; bestLen</code> save it and <code class="inl">bestStart = i - curLen + 1</code>. The value is <code class="inl">arr[bestStart]</code>.</p>
+        </div>
+
+        <div class="note note--life">
+          <span class="tag">In real life</span>
+          <p>A language app shows “your longest streak: 41 days”, a football site lists a team's longest unbeaten run, a weather report says “the longest dry spell since 1990”. Each is this loop over an array of days: same as yesterday? the streak grows; different? it starts again from 1.</p>
+        </div>
+
+        <!-- 3 -->
+        <h3 id="ex-mode">3 · The mode: the most common value</h3>
+
+        <div class="note note--task">
+          <span class="tag">Problem</span>
+          <p>Which value appears most often in the array, and how many times? The values do not have to stand together. For the same array, <code class="inl">{3, 3, 7, 7, 7, 2, 7, 7, 5, 5, 5, 5, 1}</code>, the answer is 7, five times.</p>
+        </div>
+
+        <p>Notice that this is <strong>not</strong> the streak answer. The longest streak is the four 5s standing together. But 7 appears five times in total, in two groups. “Most often” counts everywhere; “longest streak” counts only neighbours. Read the question carefully: it is a common exam trick to put the two side by side.</p>
+
+        <div class="strip-wrap">
+          <div class="strip arr">
+            <div class="cell">3<span class="ix">0</span></div>
+            <div class="cell">3<span class="ix">1</span></div>
+            <div class="cell hit">7<span class="ix on">2</span></div>
+            <div class="cell hit">7<span class="ix on">3</span></div>
+            <div class="cell hit">7<span class="ix on">4</span></div>
+            <div class="cell">2<span class="ix">5</span></div>
+            <div class="cell hit">7<span class="ix on">6</span></div>
+            <div class="cell hit">7<span class="ix on">7</span></div>
+            <div class="cell">5<span class="ix">8</span></div>
+            <div class="cell">5<span class="ix">9</span></div>
+            <div class="cell">5<span class="ix">10</span></div>
+            <div class="cell">5<span class="ix">11</span></div>
+            <div class="cell">1<span class="ix">12</span></div>
+          </div>
+          <span class="strip-cap">the mode: 7 appears 5 times, in two groups (the longest streak is still the 5s)</span>
+        </div>
+
+        <p><strong>By hand.</strong> Point at the first element and count how many times its value appears in the whole array. Then the second, then the third… and remember the element with the biggest count. That is a loop (point at each element) inside which there is another loop (count it everywhere): the nested loops of Part 38. This time the inner loop runs over the <em>whole</em> array, from <code class="inl">j = 0</code>, because we are counting, not looking for pairs, and an element should count itself.</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>The mode</span></div>
+          <pre class="code"><code>int bestCount = 0;
+int modeIndex = 0;
+for (int i = 0; i &lt; arr.length; i++) {
+    int count = 0;
+    for (int j = 0; j &lt; arr.length; j++) {
+        if (arr[j] == arr[i]) {
+            count++;
+        }
+    }
+    if (count &gt; bestCount) {
+        bestCount = count;
+        modeIndex = i;
+    }
+}
+System.out.println(arr[modeIndex] + " appears " + bestCount + " times");</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>7 appears 5 times</pre></div>
+        </div>
+
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="mono">i</th><th class="mono">arr[i]</th><th class="mono">count</th><th class="mono">bestCount after</th><th class="mono">modeIndex after</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">0</td><td class="mono">3</td><td class="mono">2</td><td class="mono"><b>2</b></td><td class="mono"><b>0</b></td></tr>
+              <tr><td class="mono">1</td><td class="mono">3</td><td class="mono">2</td><td class="mono">2</td><td class="mono">0</td></tr>
+              <tr><td class="mono">2</td><td class="mono">7</td><td class="mono">5</td><td class="mono"><b>5</b></td><td class="mono"><b>2</b></td></tr>
+              <tr><td class="mono">3, 4</td><td class="mono">7</td><td class="mono">5</td><td class="mono">5</td><td class="mono">2</td></tr>
+              <tr><td class="mono">5</td><td class="mono">2</td><td class="mono">1</td><td class="mono">5</td><td class="mono">2</td></tr>
+              <tr><td class="mono">6, 7</td><td class="mono">7</td><td class="mono">5</td><td class="mono">5</td><td class="mono">2</td></tr>
+              <tr><td class="mono">8–11</td><td class="mono">5</td><td class="mono">4</td><td class="mono">5</td><td class="mono">2</td></tr>
+              <tr><td class="mono">12</td><td class="mono">1</td><td class="mono">1</td><td class="mono">5</td><td class="mono">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul class="plain">
+          <li><strong><code class="inl">int count = 0;</code> is inside the outer loop.</strong> Every element gets a fresh count. Put it before the outer loop and the counts pile up: the second element would start from the first one's total.</li>
+          <li><strong>The 7 is counted five times over.</strong> Each 7 counts all the 7s again. That is wasted work, but it is simple and correct; with 13 elements the inner <code class="inl">if</code> runs 13 × 13 = 169 times.</li>
+          <li><strong>Ties</strong> work like the max: with <code class="inl">&gt;</code> the value seen first wins. On <code class="inl">{2, 9, 2, 9, 4}</code> both 2 and 9 appear twice; <code class="inl">&gt;</code> says 2, and <code class="inl">&gt;=</code> says 9.</li>
+        </ul>
+
+        <div class="note note--life">
+          <span class="tag">History</span>
+          <p>Statistics has three “middles” of a list of numbers: the mean (the average), the median (the middle one when sorted) and the mode. The statistician Karl Pearson gave the mode its name in 1895, from the French <em>la mode</em>, fashion: the mode is the value that is “in fashion”, the most popular one. Your music app's “most played song” and a shop's “best seller” are modes.</p>
+        </div>
+
+        <!-- 4 -->
+        <h3 id="ex-rot">4 · Rotate and shift</h3>
+
+        <div class="note note--task">
+          <span class="tag">Problem</span>
+          <p><strong>Rotate left</strong>: move every element one place to the left, and the first element goes round to the end. <code class="inl">{1, 2, 3, 4, 5}</code> becomes <code class="inl">{2, 3, 4, 5, 1}</code>. <strong>Rotate right</strong>: the other way, <code class="inl">{5, 1, 2, 3, 4}</code>. Do it in place, in the same array.</p>
+        </div>
+
+        <p><strong>By hand.</strong> Five people sit on a bench and everyone moves one seat to the left. The person on the leftmost seat has nowhere to go, so first they stand up (we save them in a variable), then everyone else slides one seat left, and then they sit down on the empty seat at the right end. One saved value, like <code class="inl">temp</code> in the swap.</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Rotate left</span></div>
+          <pre class="code"><code>int[] q = {1, 2, 3, 4, 5};
+int first = q[0];
+for (int i = 0; i &lt; q.length - 1; i++) {
+    q[i] = q[i + 1];
+}
+q[q.length - 1] = first;
+Lesson34.printArr(q);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{2, 3, 4, 5, 1}</pre></div>
+        </div>
+
+        <div class="steps ixs" role="img" aria-label="Rotate left on 1 2 3 4 5. Save first = 1. i = 0: box 0 gets 2. i = 1: box 1 gets 3. i = 2: box 2 gets 4. i = 3: box 3 gets 5. Then the last box gets first: 2 3 4 5 1.">
+          <div class="row"><span class="who">first = q[0];</span><div class="strip arr"><div class="cell diff">1<span class="ix">0</span></div><div class="cell">2<span class="ix">1</span></div><div class="cell">3<span class="ix">2</span></div><div class="cell">4<span class="ix">3</span></div><div class="cell">5<span class="ix">4</span></div></div><span class="got">first = 1, safe</span></div>
+          <div class="row"><span class="who">i = 0</span><div class="strip arr"><div class="cell hit">2<span class="ix on">0</span></div><div class="cell">2<span class="ix">1</span></div><div class="cell">3<span class="ix">2</span></div><div class="cell">4<span class="ix">3</span></div><div class="cell">5<span class="ix">4</span></div></div><span class="got">q[0] = q[1]</span></div>
+          <div class="row"><span class="who">i = 1</span><div class="strip arr"><div class="cell">2<span class="ix">0</span></div><div class="cell hit">3<span class="ix on">1</span></div><div class="cell">3<span class="ix">2</span></div><div class="cell">4<span class="ix">3</span></div><div class="cell">5<span class="ix">4</span></div></div><span class="got">q[1] = q[2]</span></div>
+          <div class="row"><span class="who">i = 3</span><div class="strip arr"><div class="cell">2<span class="ix">0</span></div><div class="cell">3<span class="ix">1</span></div><div class="cell">4<span class="ix">2</span></div><div class="cell hit">5<span class="ix on">3</span></div><div class="cell">5<span class="ix">4</span></div></div><span class="got">after i = 2 and i = 3</span></div>
+          <div class="row"><span class="who">q[4] = first;</span><div class="strip arr"><div class="cell">2<span class="ix">0</span></div><div class="cell">3<span class="ix">1</span></div><div class="cell">4<span class="ix">2</span></div><div class="cell">5<span class="ix">3</span></div><div class="cell diff">1<span class="ix on">4</span></div></div><span class="got"><b>{2, 3, 4, 5, 1}</b></span></div>
+        </div>
+
+        <p>For rotate right, the <em>last</em> element falls off, so it is the one we save, and the copying must go <strong>backwards</strong>, from the end to the start:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Rotate right</span></div>
+          <pre class="code"><code>int[] q = {1, 2, 3, 4, 5};
+int last = q[q.length - 1];
+for (int i = q.length - 1; i &gt; 0; i--) {
+    q[i] = q[i - 1];
+}
+q[0] = last;
+Lesson34.printArr(q);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{5, 1, 2, 3, 4}</pre></div>
+        </div>
+
+        <p>Why backwards? Run the same copy forwards and see:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Rotate right, copying forwards</span></div>
+          <pre class="code"><code>int last = q[q.length - 1];
+for (int i = 1; i &lt; q.length; i++) {
+    q[i] = q[i - 1];
+}
+q[0] = last;</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{5, 1, 1, 1, 1}</pre></div>
+        </div>
+
+        <p>At <code class="inl">i = 1</code>, box 1 gets the 1 from box 0, and the 2 that was in box 1 is erased before anyone copied it. At <code class="inl">i = 2</code>, box 2 copies box 1, which is now 1… The first value is smeared across the whole array. It is the broken swap of Lesson 13 again: writing into a box erases what was there. Copy in the direction that reads each box <em>before</em> it is overwritten: rotate left reads ahead, so it goes forwards; rotate right reads behind, so it goes backwards.</p>
+
+        <p>A <strong>shift</strong> is a rotate where the element that falls off is lost and the empty end gets a 0: shift left gives <code class="inl">{2, 3, 4, 5, 0}</code>. Same loop, but the last line is <code class="inl">q[q.length - 1] = 0;</code> and nothing needs saving. To rotate by 2, run the rotate twice: <code class="inl">{3, 4, 5, 1, 2}</code>.</p>
+
+        <div class="note note--rule">
+          <span class="tag">Rule</span>
+          <p>Rotate: save the element that will fall off, slide the rest, put the saved one in the empty end. Left: save <code class="inl">q[0]</code>, copy <code class="inl">q[i] = q[i+1]</code> forwards up to <code class="inl">length - 1</code>. Right: save the last, copy <code class="inl">q[i] = q[i-1]</code> <strong>backwards</strong> down to 1.</p>
+        </div>
+
+        <div class="note note--life">
+          <span class="tag">In real life</span>
+          <p>Board games and class presentations use rotation for whose turn it is: <code class="inl">{"Ali", "Ece", "Can", "Ada"}</code> rotated left is <code class="inl">{Ece, Can, Ada, Ali}</code>, and Ali, who went first, goes last next round. The photo carousel on a website rotates the same way. And the Caesar cipher of Lesson 7 is a rotation of the alphabet.</p>
+        </div>
+
+        <!-- 5 -->
+        <h3 id="ex-merge">5 · Merging two sorted arrays</h3>
+
+        <div class="note note--task">
+          <span class="tag">Problem</span>
+          <p>Two arrays are each sorted from small to big: <code class="inl">a = {1, 4, 7, 10}</code> and <code class="inl">b = {2, 3, 8}</code>. Write a method that returns a third array with <em>all</em> their values, also sorted: <code class="inl">{1, 2, 3, 4, 7, 8, 10}</code>. Do not sort anything; use the fact that the two arrays are already in order.</p>
+        </div>
+
+        <p><strong>By hand.</strong> Two teachers each hand you a pile of exam papers, each pile already in order of score, lowest on top. You want one pile in order. You look at the top paper of each pile, take the lower one, and put it on your new pile. Look at the two tops again, take the lower one. Again and again. When one pile runs out, the rest of the other pile is already in order, so you put all of it on at the end. You never had to look deeper than the top of each pile.</p>
+
+        <p><strong>What to remember.</strong> Three positions: <code class="inl">i</code>, the top of pile <code class="inl">a</code>; <code class="inl">j</code>, the top of pile <code class="inl">b</code>; <code class="inl">k</code>, the next empty box of the result. Each step, one paper moves, <code class="inl">k</code> moves on, and so does the pile it came from. The loop is a <code class="inl">while</code> (Lesson 3), because <code class="inl">i</code> and <code class="inl">j</code> do not move together; we do not know in advance which one will move.</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>merge</span></div>
+          <pre class="code"><code>public static int[] merge(int[] a, int[] b) {
+    int[] result = new int[a.length + b.length];
+    int i = 0;
+    int j = 0;
+    int k = 0;
+    while (i &lt; a.length &amp;&amp; j &lt; b.length) {
+        if (a[i] &lt;= b[j]) {
+            result[k] = a[i];
+            i++;
+        } else {
+            result[k] = b[j];
+            j++;
+        }
+        k++;
+    }
+    while (i &lt; a.length) {      // what is left of a
+        result[k] = a[i];
+        i++;
+        k++;
+    }
+    while (j &lt; b.length) {      // what is left of b
+        result[k] = b[j];
+        j++;
+        k++;
+    }
+    return result;
+}
+
+Lesson34.printArr(merge(new int[]{1, 4, 7, 10}, new int[]{2, 3, 8}));</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{1, 2, 3, 4, 7, 8, 10}</pre></div>
+        </div>
+
+        <div class="steps ixs" role="img" aria-label="Merge step by step. Left part of each row is a, right part is b. Step 1: 1 versus 2, take 1 from a. Step 2: 4 versus 2, take 2 from b. Step 3: 4 versus 3, take 3. Step 4: 4 versus 8, take 4. Step 5: 7 versus 8, take 7. Step 6: 10 versus 8, take 8; b is used up. Then the rest of a, 10, is copied.">
+          <div class="row"><span class="who">k = 0</span><div class="strip arr"><div class="cell hit">1</div><div class="cell">4</div><div class="cell">7</div><div class="cell">10</div><div class="cell sp">|</div><div class="cell diff">2</div><div class="cell">3</div><div class="cell">8</div></div><span class="got">1 &lt;= 2 → take 1 · {1}</span></div>
+          <div class="row"><span class="who">k = 1</span><div class="strip arr"><div class="cell ghost">1</div><div class="cell diff">4</div><div class="cell">7</div><div class="cell">10</div><div class="cell sp">|</div><div class="cell hit">2</div><div class="cell">3</div><div class="cell">8</div></div><span class="got">4 &gt; 2 → take 2 · {1, 2}</span></div>
+          <div class="row"><span class="who">k = 2</span><div class="strip arr"><div class="cell ghost">1</div><div class="cell diff">4</div><div class="cell">7</div><div class="cell">10</div><div class="cell sp">|</div><div class="cell ghost">2</div><div class="cell hit">3</div><div class="cell">8</div></div><span class="got">4 &gt; 3 → take 3 · {1, 2, 3}</span></div>
+          <div class="row"><span class="who">k = 3</span><div class="strip arr"><div class="cell ghost">1</div><div class="cell hit">4</div><div class="cell">7</div><div class="cell">10</div><div class="cell sp">|</div><div class="cell ghost">2</div><div class="cell ghost">3</div><div class="cell diff">8</div></div><span class="got">4 &lt;= 8 → take 4 · {1, 2, 3, 4}</span></div>
+          <div class="row"><span class="who">k = 4</span><div class="strip arr"><div class="cell ghost">1</div><div class="cell ghost">4</div><div class="cell hit">7</div><div class="cell">10</div><div class="cell sp">|</div><div class="cell ghost">2</div><div class="cell ghost">3</div><div class="cell diff">8</div></div><span class="got">7 &lt;= 8 → take 7 · {…, 4, 7}</span></div>
+          <div class="row"><span class="who">k = 5</span><div class="strip arr"><div class="cell ghost">1</div><div class="cell ghost">4</div><div class="cell ghost">7</div><div class="cell diff">10</div><div class="cell sp">|</div><div class="cell ghost">2</div><div class="cell ghost">3</div><div class="cell hit">8</div></div><span class="got">10 &gt; 8 → take 8 · j = 3: b is used up</span></div>
+          <div class="row"><span class="who">rest of a</span><div class="strip arr"><div class="cell ghost">1</div><div class="cell ghost">4</div><div class="cell ghost">7</div><div class="cell hit">10</div><div class="cell sp">|</div><div class="cell ghost">2</div><div class="cell ghost">3</div><div class="cell ghost">8</div></div><span class="got">copy 10 · <b>{1, 2, 3, 4, 7, 8, 10}</b></span></div>
+        </div>
+        <p class="fig-cap">Left of the bar: <code class="inl">a</code>; right: <code class="inl">b</code>. Green: the value taken. Amber: the one it was compared with. Striped: already used.</p>
+
+        <ul class="plain">
+          <li><strong>The result's size</strong> is known before we start: every value of both arrays, <code class="inl">a.length + b.length</code>.</li>
+          <li><strong><code class="inl">&amp;&amp;</code> in the first while</strong>: we can only compare two tops while <em>both</em> piles have a top.</li>
+          <li><strong>Only one of the two last loops does any work.</strong> The first while stops because one pile is empty; the other may still have values, and they are already in order. Here <code class="inl">b</code> ran out, so the second loop copies 10 and the third loop runs zero times.</li>
+          <li><strong><code class="inl">&lt;=</code></strong> takes from <code class="inl">a</code> when the two tops are equal; <code class="inl">merge({5, 5}, {5})</code> is <code class="inl">{5, 5, 5}</code>. Either choice gives a sorted result.</li>
+        </ul>
+
+        <p><strong>Two traps.</strong> Forget the two last loops, and the result has a hole at the end, filled with the default 0:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Without the “what is left” loops</span></div>
+          <pre class="code"><code>Lesson34.printArr(mergeNoRest(new int[]{1, 4, 7, 10}, new int[]{2, 3, 8}));</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{1, 2, 3, 4, 7, 8, 0}</pre></div>
+        </div>
+
+        <p>Write <code class="inl">||</code> instead of <code class="inl">&amp;&amp;</code> in the first while, hoping to do everything in one loop, and it keeps comparing after <code class="inl">b</code> is used up:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>while (i &lt; a.length || j &lt; b.length)</span></div>
+          <pre class="code"><code>Lesson34.printArr(mergeOr(new int[]{1, 4, 7, 10}, new int[]{2, 3, 8}));</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre><span class="err">Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3</span></pre></div>
+        </div>
+
+        <p>With <code class="inl">j = 3</code>, <code class="inl">b[j]</code> asks for a box that <code class="inl">b</code> does not have.</p>
+
+        <div class="note note--rule">
+          <span class="tag">Rule</span>
+          <p>Merge: <code class="inl">result</code> of size <code class="inl">a.length + b.length</code>; three indexes <code class="inl">i, j, k</code> from 0; <code class="inl">while (i &lt; a.length &amp;&amp; j &lt; b.length)</code> take the smaller top and move its index and <code class="inl">k</code>; then copy what is left of <code class="inl">a</code>, then what is left of <code class="inl">b</code>. Each value is looked at once.</p>
+        </div>
+
+        <div class="note note--life">
+          <span class="tag">History</span>
+          <p>In 1945 the mathematician John von Neumann, one of the people who designed the first stored-program computers, wrote a sorting method built on this one idea: split a list in halves, sort each half, then <em>merge</em> them. It is called merge sort, and versions of it still sort the lists in your phone today. This loop is its heart.</p>
+        </div>
+
+        <h3 id="ex-lab">The algorithm lab</h3>
+
+        <p>Type your own values and run each of the five algorithms. The second array is used only by merge; for merge, give two sorted arrays.</p>
+
+        <div class="lab" data-mode="algo" data-start="streak">
+          <div class="lab-head"><b>Algorithm lab · int[] arr</b><span>Green: what the step touched, or the answer. Amber: what it was compared with.</span></div>
+          <div class="lab-body">
+            <div class="lab-form">
+              <label>arr (comma separated)
+                <input type="text" data-f="vals" value="3, 3, 7, 7, 7, 2, 7, 7, 5, 5, 5, 5" style="width:16rem">
+              </label>
+              <label>b (for merge)
+                <input type="text" data-f="vals2" value="2, 3, 8" style="width:8rem">
+              </label>
+            </div>
+            <div class="lab-form" style="margin-top:12px">
+              <button type="button" class="lab-btn" data-act="jump">neighbours</button>
+              <button type="button" class="lab-btn" data-act="streak">longest streak</button>
+              <button type="button" class="lab-btn" data-act="mode">mode</button>
+              <button type="button" class="lab-btn" data-act="rotl">rotate left</button>
+              <button type="button" class="lab-btn" data-act="rotr">rotate right</button>
+              <button type="button" class="lab-btn ghost" data-act="rotbad">rotate right, forwards</button>
+              <button type="button" class="lab-btn" data-act="merge">merge arr and b</button>
+            </div>
+            <p class="lab-why"></p>
+            <div class="lab-view"></div>
+            <div class="ex">
+              <pre class="code"><code class="lab-code"></code></pre>
+              <div class="out"><span class="out-label">Console</span><pre class="lab-out"></pre></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note note--sum">
+          <span class="tag">In short</span>
+          <p><strong>Neighbours</strong>: <code class="inl">arr[i+1] - arr[i]</code>, loop to <code class="inl">length - 1</code>. <strong>Streak</strong>: compare with <code class="inl">arr[i-1]</code>, grow or restart <code class="inl">curLen</code>, check the best every round, <code class="inl">bestStart = i - curLen + 1</code>. <strong>Mode</strong>: for each element, count it in the whole array (fresh <code class="inl">count</code> each time), keep the biggest count. <strong>Rotate</strong>: save the one that falls off; left copies forwards, right copies backwards. <strong>Merge</strong>: three indexes, take the smaller top while both have one, then copy the leftovers. In all of them, keep the index, and know whether ties go to the first (<code class="inl">&gt;</code>) or the last (<code class="inl">&gt;=</code>).</p>
+        </div>
+
+        <div class="practice" id="pex">
+          <h3 class="practice-title"><span class="practice-eyebrow">Practice</span>Ten questions on the exam algorithms</h3>
+
+          <ol class="qs">
+            <li>
+              <p>With <code class="inl">temps = {12, 15, 14, 18, 25, 24, 30}</code>, how many days were colder than the day before? Which one character of the rises loop changes?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><span class="outline">2</span> (15 → 14 and 25 → 24). <code class="inl">diff &gt; 0</code> becomes <code class="inl">diff &lt; 0</code>.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>How many rises does the neighbours loop count on <code class="inl">{5, 5, 6}</code>, and why not 2?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><span class="outline">1</span>. The differences are 0 and +1; 0 is not <code class="inl">&gt; 0</code>.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>What does the streak code print for <code class="inl">{1, 1, 2, 2, 2, 2, 3, 3}</code>?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <div class="ex"><div class="out"><span class="out-label">Console</span><pre>value 2, length 4, starts at 2</pre></div></div>
+                  <p>The best is saved at <code class="inl">i = 5</code> with <code class="inl">curLen = 4</code>: 5 − 4 + 1 = 2.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>A student's streak code checks for a new best only inside the <code class="inl">else</code> (when a streak breaks). Give an array where it fails, and say what it prints and what is right.</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p>Any array that ends inside its longest streak, e.g. <code class="inl">{1, 2, 2, 3, 3, 3}</code>: it prints <code class="inl">value 2, length 2, starts at 1</code>, but the answer is the 3s, length 3, at index 3. The last streak never breaks, so it is never checked.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>What does the mode code print for <code class="inl">{4, 1, 4, 2, 1, 4}</code>?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <div class="ex"><div class="out"><span class="out-label">Console</span><pre>4 appears 3 times</pre></div></div>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>In the mode code, <code class="inl">count &gt; bestCount</code> is changed to <code class="inl">count &gt;= bestCount</code>. What does it print for <code class="inl">{2, 9, 2, 9, 4}</code>, and at which index is <code class="inl">modeIndex</code>?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><code class="inl">9 appears 2 times</code>, <code class="inl">modeIndex = 3</code>: with <code class="inl">&gt;=</code> the last element with the top count wins. With <code class="inl">&gt;</code> it was 2, at index 0.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>Rotate <code class="inl">{10, 20, 30, 40}</code> right by one. Write the result.</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <div class="ex"><div class="out"><span class="out-label">Console</span><pre>{40, 10, 20, 30}</pre></div></div>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>What is <code class="inl">{1, 2, 3, 4, 5}</code> after two left rotations? What is it after five?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><code class="inl">{3, 4, 5, 1, 2}</code>. After five (the length), every element has gone all the way round: <code class="inl">{1, 2, 3, 4, 5}</code> again.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>What does <code class="inl">merge(new int[]{3, 9}, new int[]{1, 4, 6})</code> return? Which of the two “leftover” loops does work?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <div class="ex"><div class="out"><span class="out-label">Console</span><pre>{1, 3, 4, 6, 9}</pre></div></div>
+                  <p><code class="inl">b</code> runs out first (after 6), so the loop for <code class="inl">a</code> copies the 9.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>Why does the first <code class="inl">while</code> of merge need <code class="inl">&amp;&amp;</code>? What happens with <code class="inl">||</code> on <code class="inl">{1, 4, 7, 10}</code> and <code class="inl">{2, 3, 8}</code>?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p>It compares <code class="inl">a[i]</code> with <code class="inl">b[j]</code>, so both must exist. With <code class="inl">||</code> it goes on after <code class="inl">b</code> is used up and asks for <code class="inl">b[3]</code>: <span class="err">ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3</span>.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============ ARRAY INSIDE A CLASS ============ -->
+      <section class="lesson" id="cl">
+        <div class="lesson-head">
+          <span class="lesson-no">Putting it together · beyond the files</span>
+          <h2 class="lesson-title">An Array Inside a Class</h2>
+        </div>
+
+        <p>Part 37 put objects inside an array. Now the other way round: an <strong>array inside an object</strong>. A field of a class can be an array, just as it can be an <code class="inl">int</code> or a <code class="inl">String</code>. Then one object owns a whole list: a step counter owns a week of step counts, a gradebook owns a student's scores, a team owns its players. The methods of the class are where the algorithms of this lesson live, and code outside only calls them. This is exactly how exam free-response questions are built: “a class with a private array field; write these methods”.</p>
+
+        <h3 id="cl-why">A step log for one week</h3>
+
+        <div class="note note--task">
+          <span class="tag">Problem</span>
+          <p>A fitness watch keeps the steps of each day and has a daily goal. Write a class <code class="inl">StepLog</code> that remembers the steps of a number of days, lets you set one day's steps, and can answer: the total, the average, the best day, how many days reached the goal, and the longest run of days in a row that reached it.</p>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head"><span>StepLog.java</span></div>
+          <pre class="code"><code>public class StepLog {
+    private int[] steps;
+    private int goal;
+
+    public StepLog(int days, int goal) {
+        steps = new int[days];
+        this.goal = goal;
+    }
+
+    public void setSteps(int day, int count) {
+        if (day &gt;= 0 &amp;&amp; day &lt; steps.length &amp;&amp; count &gt;= 0) {
+            steps[day] = count;
+        }
+    }
+
+    public int getSteps(int day) {
+        return steps[day];
+    }
+
+    public int total() {
+        int sum = 0;
+        for (int s : steps) {
+            sum += s;
+        }
+        return sum;
+    }
+
+    public double average() {
+        return (double) total() / steps.length;
+    }
+
+    public int bestDay() {
+        int best = 0;
+        for (int i = 0; i &lt; steps.length; i++) {
+            if (steps[i] &gt; steps[best]) {
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    public int activeDays() {
+        int count = 0;
+        for (int s : steps) {
+            if (s &gt;= goal) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public int longestActiveStreak() {
+        int best = 0;
+        int cur = 0;
+        for (int s : steps) {
+            if (s &gt;= goal) {
+                cur++;
+            } else {
+                cur = 0;
+            }
+            if (cur &gt; best) {
+                best = cur;
+            }
+        }
+        return best;
+    }
+
+    public String toString() {
+        String result = "{";
+        for (int i = 0; i &lt; steps.length; i++) {
+            if (i &lt; steps.length - 1) {
+                result += steps[i] + ", ";
+            } else {
+                result += steps[i];
+            }
+        }
+        return result + "}";
+    }
+}</code></pre>
+        </div>
+
+        <figure class="fig">
+          <svg viewBox="0 0 640 170" role="img" aria-label="The variable week points to a StepLog object. Inside the object, the field goal holds 10000 and the field steps points to an int array of seven boxes.">
+            <defs>
+              <marker id="ar14b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+              </marker>
+            </defs>
+            <rect class="fig-box" x="16" y="62" width="70" height="36" rx="6"/>
+            <text class="fig-m" x="51" y="85" text-anchor="middle">week</text>
+            <line x1="86" y1="80" x2="128" y2="80" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar14b)"/>
+            <rect class="fig-hit" x="130" y="24" width="170" height="116" rx="8"/>
+            <text class="fig-lbl" x="215" y="44" text-anchor="middle">StepLog object</text>
+            <rect class="fig-box" x="146" y="56" width="138" height="30" rx="4"/>
+            <text class="fig-m" x="215" y="76" text-anchor="middle">goal  10000</text>
+            <rect class="fig-box" x="146" y="96" width="138" height="30" rx="4"/>
+            <text class="fig-m" x="200" y="116" text-anchor="middle">steps</text>
+            <circle cx="262" cy="111" r="3.5" fill="currentColor"/>
+            <line x1="262" y1="111" x2="326" y2="111" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar14b)"/>
+            <g>
+              <rect class="fig-cond" x="328" y="94" width="42" height="34"/><rect class="fig-cond" x="370" y="94" width="42" height="34"/><rect class="fig-cond" x="412" y="94" width="42" height="34"/><rect class="fig-cond" x="454" y="94" width="42" height="34"/><rect class="fig-cond" x="496" y="94" width="42" height="34"/><rect class="fig-cond" x="538" y="94" width="42" height="34"/><rect class="fig-cond" x="580" y="94" width="42" height="34"/>
+              <text class="fig-m" style="font-size:10.5px" x="349" y="116" text-anchor="middle">8200</text><text class="fig-m" style="font-size:10.5px" x="391" y="116" text-anchor="middle">10500</text><text class="fig-m" style="font-size:10.5px" x="433" y="116" text-anchor="middle">12000</text><text class="fig-m" style="font-size:10.5px" x="475" y="116" text-anchor="middle">9000</text><text class="fig-m" style="font-size:10.5px" x="517" y="116" text-anchor="middle">11000</text><text class="fig-m" style="font-size:10.5px" x="559" y="116" text-anchor="middle">13500</text><text class="fig-m" style="font-size:10.5px" x="601" y="116" text-anchor="middle">10200</text>
+              <text class="fig-lbl" x="349" y="146" text-anchor="middle">0</text><text class="fig-lbl" x="391" y="146" text-anchor="middle">1</text><text class="fig-lbl" x="433" y="146" text-anchor="middle">2</text><text class="fig-lbl" x="475" y="146" text-anchor="middle">3</text><text class="fig-lbl" x="517" y="146" text-anchor="middle">4</text><text class="fig-lbl" x="559" y="146" text-anchor="middle">5</text><text class="fig-lbl" x="601" y="146" text-anchor="middle">6</text>
+              <text class="fig-lbl" x="475" y="84" text-anchor="middle">int[] (private, only StepLog's methods reach it)</text>
+            </g>
+          </svg>
+          <figcaption>The field <code class="inl">steps</code> holds a reference to an array that the constructor made. Nobody outside the class can touch the boxes directly.</figcaption>
+        </figure>
+
+        <div class="ex">
+          <div class="ex-head"><span>Using it</span></div>
+          <pre class="code"><code>StepLog week = new StepLog(7, 10000);
+int[] data = {8200, 10500, 12000, 9000, 11000, 13500, 10200};
+for (int i = 0; i &lt; data.length; i++) {
+    week.setSteps(i, data[i]);
+}
+System.out.println(week);
+System.out.println(week.total());
+System.out.println(week.average());
+System.out.println(week.bestDay() + " " + week.getSteps(week.bestDay()));
+System.out.println(week.activeDays());
+System.out.println(week.longestActiveStreak());</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{8200, 10500, 12000, 9000, 11000, 13500, 10200}
+74400
+10628.57142857143
+5 13500
+5
+3</pre></div>
+        </div>
+
+        <p>Every method is an algorithm you already know, moved inside the class: <code class="inl">total</code> is the for-each sum, <code class="inl">bestDay</code> is the max with an index (Lesson 13), <code class="inl">activeDays</code> is a count, <code class="inl">longestActiveStreak</code> is the streak of this lesson with one change: the streak is “days that reached the goal”, not “equal values”, so it compares each day with <code class="inl">goal</code> instead of with the day before. <code class="inl">toString</code> is <code class="inl">printArr</code> again, but it <em>builds</em> the String with <code class="inl">+=</code> and returns it instead of printing, so <code class="inl">println(week)</code> works (Lesson 11). The longest run here is days 4, 5, 6: 11000, 13500, 10200.</p>
+
+        <h3 id="cl-ctor">The constructor makes the array</h3>
+
+        <p>The field <code class="inl">private int[] steps;</code> only <em>declares</em> a reference. Like every object field, it starts as <code class="inl">null</code> (Lesson 8). The array exists only after <code class="inl">steps = new int[days];</code> in the constructor. That is the constructor's most important job here: every method uses <code class="inl">steps.length</code> or <code class="inl">steps[i]</code>, and on <code class="inl">null</code> each of them would crash. A new log starts as all zeros, the default of an <code class="inl">int[]</code>:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>A fresh log</span></div>
+          <pre class="code"><code>StepLog fresh = new StepLog(3, 10000);
+System.out.println(fresh + " " + fresh.total() + " " + fresh.activeDays());</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{0, 0, 0} 0 0</pre></div>
+        </div>
+
+        <p>Now the most famous trap of this topic. One extra word in the constructor:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>int[] steps = … inside the constructor</span></div>
+          <pre class="code"><code>private int[] steps;
+
+public StepLogBad(int days) {
+    int[] steps = new int[days];     // a NEW local variable
+}
+
+new StepLogBad(7).setSteps(0, 100);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre><span class="err">Exception in thread "main" java.lang.NullPointerException</span></pre></div>
+        </div>
+
+        <p>It compiles. But <code class="inl">int[] steps = …</code> with a type in front <em>declares a new local variable</em> that happens to have the same name as the field. The array is made, stored in the local variable, and thrown away when the constructor ends. The field was never touched and is still <code class="inl">null</code>, so the first method that uses it crashes. It is the same mistake as <code class="inl">inches = inches;</code> in Lesson 8: two things with one name, and the wrong one gets the value. (Eclipse warns: <em>The value of the local variable steps is not used</em>.)</p>
+
+        <div class="note note--rule">
+          <span class="tag">Rule</span>
+          <p>An array field is declared at the top (<code class="inl">private int[] steps;</code>) and created in the constructor <strong>without a type</strong>: <code class="inl">steps = new int[days];</code>. Writing <code class="inl">int[]</code> again in the constructor makes a local variable and leaves the field <code class="inl">null</code>.</p>
+        </div>
+
+        <h3 id="cl-guard">The methods guard the array</h3>
+
+        <p>Why not make <code class="inl">steps</code> public and let <code class="inl">main</code> write <code class="inl">week.steps[2] = 12000</code>? Because then anyone could write <code class="inl">-50</code> steps, or day 7 of a 7-day log. <code class="inl">setSteps</code> checks first: the day must be a real index (<code class="inl">0</code> to <code class="inl">steps.length - 1</code>) and the count must not be negative. A bad call is simply ignored, like the setters of Lesson 8:</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Two bad calls</span></div>
+          <pre class="code"><code>week.setSteps(7, 5000);     // there is no day 7
+week.setSteps(2, -50);      // negative steps
+System.out.println(week);</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>{8200, 10500, 12000, 9000, 11000, 13500, 10200}</pre></div>
+        </div>
+
+        <p><code class="inl">getSteps</code> has no check, so <code class="inl">week.getSteps(7)</code> <span class="err">crashes</span> with <em>ArrayIndexOutOfBoundsException: Index 7 out of bounds for length 7</em>. Whoever writes the class decides how careful each method is. This is encapsulation (Lesson 8) for a whole list: the data is private, and the methods are the only doors.</p>
+
+        <h3 id="cl-team">A class with an array of objects</h3>
+
+        <p>Both halves of the lesson together: a <code class="inl">Team</code> owns a <code class="inl">Height[]</code>. A team does not start full; players join one by one. So the class keeps a second field, <code class="inl">count</code>, the number of boxes actually in use. This is called a <strong>partially filled array</strong>: the array has room for <code class="inl">players.length</code> players, but only the first <code class="inl">count</code> boxes hold one; the rest are still <code class="inl">null</code>.</p>
+
+        <div class="ex">
+          <div class="ex-head"><span>Team.java</span></div>
+          <pre class="code"><code>public class Team {
+    private Height[] players;
+    private int count;
+
+    public Team(int maxPlayers) {
+        players = new Height[maxPlayers];
+        count = 0;
+    }
+
+    public boolean addPlayer(Height h) {
+        if (count &lt; players.length) {
+            players[count] = h;
+            count++;
+            return true;
+        }
+        return false;
+    }
+
+    public int getCount() {
+        return count;
+    }
+
+    public Height tallest() {
+        Height best = players[0];
+        for (int i = 0; i &lt; count; i++) {
+            int total = players[i].getFeet() * 12 + players[i].getInches();
+            int bestTotal = best.getFeet() * 12 + best.getInches();
+            if (total &gt; bestTotal) {
+                best = players[i];
+            }
+        }
+        return best;
+    }
+}</code></pre>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head"><span>Using it</span></div>
+          <pre class="code"><code>Team t = new Team(5);
+System.out.println(t.addPlayer(new Height(6, 2)));
+t.addPlayer(new Height(6, 9));
+t.addPlayer(new Height(5, 11));
+System.out.println(t.getCount());
+System.out.println(t.tallest());</code></pre>
+          <div class="out"><span class="out-label">Console</span><pre>true
+3
+6 ft. 9 inc.</pre></div>
+        </div>
+
+        <div class="strip-wrap">
+          <div class="strip arr wide">
+            <div class="cell hit">6 ft 2<span class="ix">0</span></div>
+            <div class="cell hit">6 ft 9<span class="ix">1</span></div>
+            <div class="cell hit">5 ft 11<span class="ix">2</span></div>
+            <div class="cell ghost">null<span class="ix on">3 ← count</span></div>
+            <div class="cell ghost">null<span class="ix">4</span></div>
+          </div>
+          <span class="strip-cap">players.length is 5, count is 3 · count is also the index of the next free box</span>
+        </div>
+
+        <ul class="plain">
+          <li><strong><code class="inl">players[count] = h; count++;</code></strong>: <code class="inl">count</code> is both “how many” and “where the next one goes”. With 3 players, boxes 0, 1, 2 are full and box 3 is next.</li>
+          <li><strong><code class="inl">if (count &lt; players.length)</code></strong>: when the team is full, <code class="inl">addPlayer</code> refuses and returns <code class="inl">false</code>, instead of crashing on <code class="inl">players[5]</code>. A <code class="inl">new Team(2)</code> accepts two players; the third call returns <code class="inl">false</code> and <code class="inl">count</code> stays 2.</li>
+          <li><strong>The loop in <code class="inl">tallest</code> goes to <code class="inl">count</code>, not <code class="inl">players.length</code>.</strong> This is the trap. Loop to <code class="inl">players.length</code> and at <code class="inl">i = 3</code> it calls <code class="inl">players[3].getFeet()</code> on <code class="inl">null</code>: <span class="err">NullPointerException</span>.</li>
+        </ul>
+
+        <div class="note note--rule">
+          <span class="tag">Rule</span>
+          <p>Partially filled array: keep a <code class="inl">count</code> field. Add at <code class="inl">arr[count]</code>, then <code class="inl">count++</code>, after checking <code class="inl">count &lt; arr.length</code>. Every loop over the players goes to <code class="inl">count</code>; the boxes after it are <code class="inl">null</code>.</p>
+        </div>
+
+        <div class="note note--life">
+          <span class="tag">In real life</span>
+          <p>A game lobby “4 / 8 players”, a class with “23 of 30 seats taken”, a shopping cart that holds up to 50 items: each is an array with room for more and a count of how many are really there. The “Join” button is <code class="inl">addPlayer</code>, and it goes grey when <code class="inl">count == players.length</code>.</p>
+        </div>
+
+        <div class="note note--sum">
+          <span class="tag">In short</span>
+          <p>A field can be an array: <code class="inl">private int[] steps;</code>. It starts as <code class="inl">null</code>; the constructor creates it with <code class="inl">steps = new int[days];</code>, never <code class="inl">int[] steps = …</code>, which makes a local variable. The algorithms become methods; the array stays private and the methods check what comes in. A partially filled array keeps a <code class="inl">count</code>: add at <code class="inl">arr[count]</code>, loop only to <code class="inl">count</code>.</p>
+        </div>
+
+        <div class="practice" id="pcl">
+          <h3 class="practice-title"><span class="practice-eyebrow">Practice</span>Six questions on arrays inside classes</h3>
+
+          <ol class="qs">
+            <li>
+              <p>A <code class="inl">StepLog</code> is made with <code class="inl">new StepLog(5, 8000)</code> and given the steps <code class="inl">9000, 7000, 8000, 8500, 9100</code> for days 0 to 4. What do <code class="inl">activeDays()</code>, <code class="inl">longestActiveStreak()</code>, <code class="inl">bestDay()</code> and <code class="inl">total()</code> return?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><span class="outline">4 · 3 · 4 · 41600</span></p>
+                  <p>8000 counts (<code class="inl">&gt;=</code> goal). The run is days 2, 3, 4. The best day is index 4, 9100.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>What do <code class="inl">bestDay()</code> and <code class="inl">longestActiveStreak()</code> return on a brand-new <code class="inl">new StepLog(4, 100)</code>?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><code class="inl">0</code> and <code class="inl">0</code>. All days are 0: nothing beats day 0, and no day reaches 100.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>A student writes the constructor as <code class="inl">int[] steps = new int[days];</code>. Does it compile? What happens at the first <code class="inl">setSteps</code>? Why?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p>It compiles, and <code class="inl">setSteps</code> throws a <span class="err">NullPointerException</span>. The <code class="inl">int[]</code> makes a local variable; the array goes into it and is lost. The field <code class="inl">steps</code> is still <code class="inl">null</code>.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>On the 7-day <code class="inl">week</code>, what happens with <code class="inl">week.setSteps(7, 5000)</code>, and with <code class="inl">week.getSteps(7)</code>? Why the difference?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><code class="inl">setSteps</code> checks <code class="inl">day &lt; steps.length</code> and quietly does nothing. <code class="inl">getSteps</code> has no check: <span class="err">ArrayIndexOutOfBoundsException: Index 7 out of bounds for length 7</span>.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>A <code class="inl">Team</code> of room 5 has 3 players. In <code class="inl">tallest</code>, the loop is changed to <code class="inl">i &lt; players.length</code>. What happens?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p>At <code class="inl">i = 3</code> the box is <code class="inl">null</code>, and <code class="inl">players[3].getFeet()</code> throws a <span class="err">NullPointerException</span>. Loop only to <code class="inl">count</code>.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p><code class="inl">Team small = new Team(2);</code> then <code class="inl">addPlayer</code> is called three times. What does the third call return, and what is <code class="inl">getCount()</code>?</p>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><code class="inl">false</code> and <code class="inl">2</code>. <code class="inl">count &lt; players.length</code> is <code class="inl">2 &lt; 2</code>, false, so nothing is stored.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============ IN REAL LIFE ============ -->
+      <section class="lesson" id="life">
+        <div class="lesson-head">
+          <span class="lesson-no">In real life</span>
+          <h2 class="lesson-title">Where You Meet These</h2>
+        </div>
+
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Idea</th><th>Where you meet it</th></tr></thead>
+            <tbody>
+              <tr><td>array of objects</td><td>a contact list, a playlist of Song objects, a class list of Students: every “list” screen in an app.</td></tr>
+              <tr><td>max with a getter</td><td>“the most liked post”: each Post is asked for its likes; the app keeps the index of the best.</td></tr>
+              <tr><td>adding objects</td><td>a shopping cart's total: each item is asked for its price, and one total collects them.</td></tr>
+              <tr><td>every pair</td><td>a sports league where every team plays every other team once; “people you may know” comparing users two by two.</td></tr>
+              <tr><td>neighbours</td><td>a stock app's “biggest daily rise”; a step counter's “you walked more than yesterday”.</td></tr>
+              <tr><td>longest streak</td><td>daily streaks in learning apps, winning runs in sports, the longest dry spell in weather data.</td></tr>
+              <tr><td>mode</td><td>“most played”, “best seller”, “most common answer” in a survey.</td></tr>
+              <tr><td>rotate</td><td>whose turn it is in a game; a photo carousel; a weekly cleaning rota.</td></tr>
+              <tr><td>merge</td><td>two sorted class lists into one school list; your inbox mixing two accounts' mail by time.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ AP-STYLE ============ -->
+      <section class="lesson" id="ap">
+        <div class="lesson-head">
+          <span class="lesson-no">AP-style · multiple choice</span>
+          <h2 class="lesson-title">Six Exam Questions</h2>
+        </div>
+
+        <p>Choose one answer for each, then open it. <code class="inl">Height</code> is the class from Lesson37.</p>
+
+        <div class="practice">
+          <ol class="qs">
+            <li>
+              <p>What is printed?</p>
+              <div class="ex"><pre class="code"><code>Height[] arr = new Height[3];
+arr[0] = new Height(4, 0);
+System.out.println(arr[1]);</code></pre></div>
+              <ul class="plain">
+                <li>(A) <code class="inl">0 ft. 0 inc.</code></li>
+                <li>(B) <code class="inl">4 ft. 0 inc.</code></li>
+                <li>(C) <code class="inl">null</code></li>
+                <li>(D) A NullPointerException</li>
+                <li>(E) The code does not compile.</li>
+              </ul>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><span class="outline">(C)</span></p>
+                  <p>Box 1 was never filled. Printing null is safe; only calling a method on it would throw (D).</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>What is printed?</p>
+              <div class="ex"><pre class="code"><code>Height[] hs = {new Height(5, 11), new Height(6, 0)};
+for (Height h : hs) {
+    h.add(1);
+}
+System.out.println(hs[0] + " | " + hs[1]);</code></pre></div>
+              <ul class="plain">
+                <li>(A) <code class="inl">5 ft. 11 inc. | 6 ft. 0 inc.</code></li>
+                <li>(B) <code class="inl">5 ft. 12 inc. | 6 ft. 1 inc.</code></li>
+                <li>(C) <code class="inl">6 ft. 0 inc. | 6 ft. 1 inc.</code></li>
+                <li>(D) <code class="inl">6 ft. 11 inc. | 7 ft. 0 inc.</code></li>
+                <li>(E) The code does not compile.</li>
+              </ul>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><span class="outline">(C)</span></p>
+                  <p><code class="inl">h</code> refers to the real objects, so <code class="inl">add</code> changes them, and <code class="inl">add</code> simplifies: 5 ft 12 → 6 ft 0. (A) is the trap from Lesson 13's int for-each.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>For an array of 5 elements, how many times does the inner loop's body run?</p>
+              <div class="ex"><pre class="code"><code>for (int i = 0; i &lt; arr.length - 1; i++) {
+    for (int j = i + 1; j &lt; arr.length; j++) {
+        // body
+    }
+}</code></pre></div>
+              <ul class="plain">
+                <li>(A) <code class="inl">5</code></li>
+                <li>(B) <code class="inl">10</code></li>
+                <li>(C) <code class="inl">20</code></li>
+                <li>(D) <code class="inl">25</code></li>
+                <li>(E) <code class="inl">15</code></li>
+              </ul>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><span class="outline">(B)</span></p>
+                  <p>4 + 3 + 2 + 1 = 10 = 5 × 4 / 2. 25 is j from 0; 20 counts every pair twice.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>The streak code is run with <code class="inl">curLen &gt;= bestLen</code> instead of <code class="inl">&gt;</code> on <code class="inl">{2, 2, 2, 6, 6, 6, 1}</code>. What are <code class="inl">bestStart</code> and <code class="inl">bestLen</code>?</p>
+              <ul class="plain">
+                <li>(A) <code class="inl">0 3</code></li>
+                <li>(B) <code class="inl">3 3</code></li>
+                <li>(C) <code class="inl">3 6</code></li>
+                <li>(D) <code class="inl">6 1</code></li>
+                <li>(E) <code class="inl">0 6</code></li>
+              </ul>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><span class="outline">(B)</span></p>
+                  <p>Two streaks of length 3; with <code class="inl">&gt;=</code> the later one takes over. With <code class="inl">&gt;</code> it would be (A).</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p>What is printed?</p>
+              <div class="ex"><pre class="code"><code>int[] w = {7, 8, 9};
+int first = w[0];
+for (int i = 0; i &lt; w.length - 1; i++) {
+    w[i] = w[i + 1];
+}
+w[w.length - 1] = first;
+Lesson34.printArr(w);</code></pre></div>
+              <ul class="plain">
+                <li>(A) <code class="inl">{9, 7, 8}</code></li>
+                <li>(B) <code class="inl">{8, 9, 7}</code></li>
+                <li>(C) <code class="inl">{8, 9, 9}</code></li>
+                <li>(D) <code class="inl">{7, 7, 7}</code></li>
+                <li>(E) An ArrayIndexOutOfBoundsException</li>
+              </ul>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><span class="outline">(B)</span></p>
+                  <p>A left rotation. (C) is what you get if you forget the last line; (A) is a right rotation.</p>
+                </div>
+              </details>
+            </li>
+            <li>
+              <p><code class="inl">merge</code> is called with <code class="inl">{1, 2, 3}</code> and <code class="inl">{4, 5}</code>. How many times does the body of the <em>first</em> <code class="inl">while</code> run, and what is the length of the result?</p>
+              <ul class="plain">
+                <li>(A) 5 times, length 5</li>
+                <li>(B) 3 times, length 5</li>
+                <li>(C) 2 times, length 3</li>
+                <li>(D) 3 times, length 3</li>
+                <li>(E) 6 times, length 6</li>
+              </ul>
+              <details class="ans">
+                <summary>Show answer</summary>
+                <div class="ans-body">
+                  <p><span class="outline">(B)</span></p>
+                  <p>1, 2 and 3 are each smaller than 4, so the first loop takes them and stops when <code class="inl">a</code> is used up. The third loop copies 4 and 5. Length is 3 + 2.</p>
+                </div>
+              </details>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============ WORDS ============ -->
+      <section class="recap" id="words">
+        <h2>Words of this lesson</h2>
+
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Word</th><th>Also called</th><th>Means</th><th>In the files</th></tr></thead>
+            <tbody>
+              <tr><td><strong>array of objects</strong></td><td>object array</td><td>an array whose boxes hold references to objects</td><td class="mono">Height[] heights</td></tr>
+              <tr><td><strong>null element</strong></td><td></td><td>a box that refers to no object yet; the default of an object array</td><td class="mono">new Height[4]</td></tr>
+              <tr><td><strong>accumulator object</strong></td><td></td><td>an object that collects a total, like <code class="inl">total = 0</code> for numbers</td><td class="mono">Height h5 = new Height(0,0);</td></tr>
+              <tr><td><strong>nested loop</strong></td><td>loop in a loop</td><td>an inner loop that runs fully for each round of the outer one</td><td class="mono">for(int j= i+1; …)</td></tr>
+              <tr><td><strong>pair</strong></td><td></td><td>two different elements; n elements have n(n−1)/2 pairs</td><td class="mono">arr[i] + " " + arr[j]</td></tr>
+              <tr><td><strong>duplicate</strong></td><td></td><td>a value that appears more than once</td><td class="mono">isDuplicates</td></tr>
+              <tr><td><strong>returning an array</strong></td><td></td><td>a method whose return type is an array type</td><td class="mono">String[] fizzBuzz(…)</td></tr>
+              <tr><td><strong>streak</strong></td><td>run</td><td>equal values standing next to each other</td><td class="mono">arr[i] == arr[i - 1]</td></tr>
+              <tr><td><strong>mode</strong></td><td>most frequent</td><td>the value that appears most often anywhere in the array</td><td class="mono">bestCount</td></tr>
+              <tr><td><strong>rotate</strong></td><td></td><td>move every element one place; the one that falls off goes round to the other end</td><td class="mono">q[i] = q[i + 1]</td></tr>
+              <tr><td><strong>shift</strong></td><td></td><td>like rotate, but the one that falls off is lost and the end gets 0</td><td class="mono">q[q.length - 1] = 0</td></tr>
+              <tr><td><strong>array field</strong></td><td>array instance variable</td><td>a field whose type is an array; null until the constructor creates it</td><td class="mono">private int[] steps;</td></tr>
+              <tr><td><strong>partially filled array</strong></td><td></td><td>an array with room for more, plus a count of the boxes in use</td><td class="mono">players[count] = h;</td></tr>
+              <tr><td><strong>merge</strong></td><td></td><td>combine two sorted arrays into one sorted array, taking the smaller top each time</td><td class="mono">merge(a, b)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ RECAP ============ -->
+      <section class="recap" id="recap">
+        <h2>Sixteen traps to remember</h2>
+        <p>Four will not compile, five crash, and the rest run and give the wrong answer.</p>
+
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th class="mono">Code</th><th>You expect</th><th>You get</th><th>Why</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">heights[i] &gt; maxFeet</td><td>a comparison</td><td><span class="err">will not compile</span></td><td>a Height is not a number: use getFeet()</td></tr>
+              <tr><td class="mono">heights[i].feet</td><td>the feet</td><td><span class="err">will not compile</span></td><td>feet is private: use the getter</td></tr>
+              <tr><td class="mono">arr[i] = start; (String[])</td><td>"7"</td><td><span class="err">will not compile</span></td><td>int is not a String: start + ""</td></tr>
+              <tr><td class="mono">Lesson34.printArr(arr2) (String[])</td><td>the words</td><td><span class="err">will not compile</span></td><td>String[] is not int[]</td></tr>
+              <tr><td class="mono">new Height[3]; hs[0].getFeet()</td><td>a number</td><td><span class="err">NullPointerException</span></td><td>the boxes start as null</td></tr>
+              <tr><td class="mono">Height h5 = null; h5.addHeight(…)</td><td>a total</td><td><span class="err">NullPointerException</span></td><td>create it: new Height(0,0)</td></tr>
+              <tr><td class="mono">merge with || in the first while</td><td>a merged array</td><td><span class="err">ArrayIndexOutOfBoundsException</span></td><td>both piles must have a top: &amp;&amp;</td></tr>
+              <tr><td class="mono">int[] steps = new int[days]; in the constructor</td><td>the field is made</td><td><span class="err">NullPointerException</span></td><td>a new local variable; the field stays null</td></tr>
+              <tr><td class="mono">loop to players.length (count = 3)</td><td>every player</td><td><span class="err">NullPointerException</span></td><td>boxes after count are null: loop to count</td></tr>
+              <tr><td class="mono">h1.add(5); then heights[0]</td><td class="mono">7 ft. 7 inc.</td><td class="mono"><span class="fv">8 ft. 0 inc.</span></td><td>same object, two names</td></tr>
+              <tr><td class="mono">for (Height h : hs) h = new …</td><td>new Heights</td><td><span class="fv">unchanged</span></td><td>only the copy of the reference moves</td></tr>
+              <tr><td class="mono">j = 0 in a pair loop</td><td>each pair once</td><td><span class="fv">self-pairs, doubles</span></td><td>start j at i + 1</td></tr>
+              <tr><td class="mono">% 3 before % 15</td><td class="mono">FizzBuzz</td><td class="mono"><span class="fv">Fizz</span></td><td>the first true branch wins</td></tr>
+              <tr><td class="mono">new String[end - start]</td><td>up to end</td><td><span class="fv">last one lost</span></td><td>a range has end − start + 1 numbers</td></tr>
+              <tr><td class="mono">streak best checked only in else</td><td class="mono">3 3 3</td><td class="mono"><span class="fv">2 2</span></td><td>the last streak never ends: check every round</td></tr>
+              <tr><td class="mono">rotate right copying forwards</td><td class="mono">{5, 1, 2, 3, 4}</td><td class="mono"><span class="fv">{5, 1, 1, 1, 1}</span></td><td>copy backwards, read before you overwrite</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        AP CS-A · Grup 2 — Lesson 14, parts 37–38: arrays of objects and exam algorithms. Every console output on this page was compiled and run. &nbsp;·&nbsp; <a href="lesson13.html">← Lesson 13</a>
+      </footer>
+
+    </main>
+  </div>
+</div>
+
+<script src="lesson.js"></script>
+
+</body>
+</html>

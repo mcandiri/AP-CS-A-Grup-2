@@ -182,7 +182,7 @@
   for (var f = 0; f < figs.length; f++) cmpFig(figs[f], figs[f].dataset.a, figs[f].dataset.b);
 
   // the lab
-  var labs = document.querySelectorAll('.lab[data-mode]');
+  var labs = document.querySelectorAll('.lab[data-mode="index"], .lab[data-mode="sub"], .lab[data-mode="esc"], .lab[data-mode="pass"], .lab[data-mode="cmp"]');
   for (var l = 0; l < labs.length; l++) (function(lab){
     var mode = lab.dataset.mode;
     var inputs = lab.querySelectorAll('input');
@@ -982,6 +982,7 @@
 })();
 
 /* ---------- Lesson 13: the algorithm lab (printArr, reverse, max/min, isIncreasing, for-each) ---------- */
+/* Lesson 14 adds: jump, streak, mode, rotl, rotr, rotbad, merge (second input data-f="vals2"), and data-start. */
 (function(){
   function el(tag, cls, text){
     var e = document.createElement(tag);
@@ -1004,6 +1005,18 @@
       }
       if (a.length > 12){ why.textContent = 'Keep it to 12 values or fewer for the pictures.'; return null; }
       return a;
+    }
+    var inp2 = lab.querySelector('[data-f="vals2"]');
+    function parse2(){
+      if (!inp2) return [];
+      var raw = inp2.value.trim(), parts = raw === '' ? [] : raw.split(','), b = [];
+      for (var i = 0; i < parts.length; i++){
+        var p = parts[i].trim();
+        if (!/^-?\d+$/.test(p)) { why.textContent = 'b: "' + p + '" is not an int.'; return null; }
+        b.push(parseInt(p, 10));
+      }
+      if (b.length > 8){ why.textContent = 'Keep b to 8 values or fewer for the pictures.'; return null; }
+      return b;
     }
     function fmt(a){ return '{' + a.join(', ') + '}'; }
     function row(label, a, hits, diffs, note){
@@ -1079,9 +1092,97 @@
         rows.push(row('index loop', fixed, fixed.map(function(v, k){ return k; }), [], 'arr[i] = 99 writes the boxes'));
         show([decl(a), 'for (int item : arr) {', '    item = 99;', '}', 'printArr(arr);', '', 'for (int i = 0; i < arr.length; i++) {', '    arr[i] = 99;', '}', 'printArr(arr);'], fmt(a) + '\n' + fmt(fixed), 'for-each is read only: its variable is a copy of each element.', rows);
       }
+      else if (act === 'jump'){
+        if (n < 2){ show([decl(a)], '', 'Neighbours need at least two values: n values have n - 1 gaps.', []); return; }
+        var rises = 0, big = a[1] - a[0], day = 0;
+        for (i = 0; i < n - 1; i++){
+          var d = a[i + 1] - a[i], nt = [];
+          if (d > 0){ rises++; nt.push('rise'); }
+          if (d > big){ big = d; day = i; nt.push('new biggest'); }
+          rows.push(row('i = ' + i, a, [i + 1], [i], (d >= 0 ? '+' : '') + d + (nt.length ? ' · ' + nt.join(', ') : '') + ' · rises ' + rises));
+        }
+        rows.push(row('answer', a, [day + 1], [day], 'biggest jump ' + big + ', from index ' + day));
+        show([decl(a), 'int rises = 0;', 'int bigJump = arr[1] - arr[0];', 'int jumpDay = 0;', 'for (int i = 0; i < arr.length - 1; i++) {', '    int diff = arr[i + 1] - arr[i];', '    if (diff > 0) {', '        rises++;', '    }', '    if (diff > bigJump) {', '        bigJump = diff;', '        jumpDay = i;', '    }', '}', 'System.out.println(rises + " " + bigJump + " " + jumpDay);'],
+          rises + ' ' + big + ' ' + day, n + ' values, ' + (n - 1) + ' gaps. Amber: arr[i], green: arr[i+1].', rows);
+      } else if (act === 'streak'){
+        if (!n){ show([decl(a)], '', 'The streak code needs at least one element (it reads arr[0]).', []); return; }
+        var bl = 1, bs = 0, cl = 1;
+        rows.push(row('start', a, [0], [], 'curLen 1 · bestLen 1 · bestStart 0'));
+        for (i = 1; i < n; i++){
+          var same = a[i] === a[i - 1];
+          cl = same ? cl + 1 : 1;
+          var got = false;
+          if (cl > bl){ bl = cl; bs = i - cl + 1; got = true; }
+          var run = []; for (var r = i - cl + 1; r <= i; r++) run.push(r);
+          rows.push(row('i = ' + i, a, run, same ? [] : [i - 1], (same ? 'same' : 'different') + ' · curLen ' + cl + (got ? ' · new best, starts at ' + bs : ' · best ' + bl)));
+        }
+        var win = []; for (i = bs; i < bs + bl; i++) win.push(i);
+        rows.push(row('answer', a, win, [], 'value ' + a[bs] + ', length ' + bl + ', starts at ' + bs));
+        show([decl(a), 'int bestLen = 1;', 'int bestStart = 0;', 'int curLen = 1;', 'for (int i = 1; i < arr.length; i++) {', '    if (arr[i] == arr[i - 1]) {', '        curLen++;', '    } else {', '        curLen = 1;', '    }', '    if (curLen > bestLen) {', '        bestLen = curLen;', '        bestStart = i - curLen + 1;', '    }', '}', 'System.out.println("value " + arr[bestStart] + ", length " + bestLen + ", starts at " + bestStart);'],
+          'value ' + a[bs] + ', length ' + bl + ', starts at ' + bs, 'Green: the streak the loop is in. The best is checked every round, so a streak at the very end is not missed.', rows);
+      } else if (act === 'mode'){
+        if (!n){ show([decl(a)], '', 'The mode needs at least one element.', []); return; }
+        var bc = 0, mx = 0;
+        for (i = 0; i < n; i++){
+          var c = 0, where = [];
+          for (var j = 0; j < n; j++) if (a[j] === a[i]){ c++; where.push(j); }
+          var nb = c > bc; if (nb){ bc = c; mx = i; }
+          rows.push(row('i = ' + i, a, where, [i], 'arr[i] = ' + a[i] + ' · count ' + c + (nb ? ' · new best' : '')));
+        }
+        var all = []; for (i = 0; i < n; i++) if (a[i] === a[mx]) all.push(i);
+        rows.push(row('answer', a, all, [], a[mx] + ' appears ' + bc + ' times'));
+        show([decl(a), 'int bestCount = 0;', 'int modeIndex = 0;', 'for (int i = 0; i < arr.length; i++) {', '    int count = 0;', '    for (int j = 0; j < arr.length; j++) {', '        if (arr[j] == arr[i]) {', '            count++;', '        }', '    }', '    if (count > bestCount) {', '        bestCount = count;', '        modeIndex = i;', '    }', '}', 'System.out.println(arr[modeIndex] + " appears " + bestCount + " times");'],
+          a[mx] + ' appears ' + bc + ' times', 'Amber: the element being counted. Green: every place its value appears. The inner loop runs ' + (n * n) + ' times in all.', rows);
+      } else if (act === 'rotl' || act === 'rotr' || act === 'rotbad'){
+        if (!n){ show([decl(a)], '{}', 'Nothing to rotate.', []); return; }
+        var b = a.slice(), lines;
+        if (act === 'rotl'){
+          var f = b[0];
+          rows.push(row('first = ' + f, b.slice(), [], [0], 'save the one that falls off'));
+          for (i = 0; i < n - 1; i++){ b[i] = b[i + 1]; rows.push(row('i = ' + i, b.slice(), [i], [i + 1], 'q[' + i + '] = q[' + (i + 1) + ']')); }
+          b[n - 1] = f; rows.push(row('last = first', b.slice(), [n - 1], [], 'put it at the end'));
+          lines = [decl(a), 'int first = arr[0];', 'for (int i = 0; i < arr.length - 1; i++) {', '    arr[i] = arr[i + 1];', '}', 'arr[arr.length - 1] = first;', 'printArr(arr);'];
+          show(lines, fmt(b), 'Rotate left reads ahead (i + 1), so it copies forwards.', rows);
+        } else {
+          var l = b[n - 1], back = act === 'rotr';
+          rows.push(row('last = ' + l, b.slice(), [], [n - 1], 'save the one that falls off'));
+          if (back){ for (i = n - 1; i > 0; i--){ b[i] = b[i - 1]; rows.push(row('i = ' + i, b.slice(), [i], [i - 1], 'q[' + i + '] = q[' + (i - 1) + ']')); } }
+          else { for (i = 1; i < n; i++){ b[i] = b[i - 1]; rows.push(row('i = ' + i, b.slice(), [i], [i - 1], 'q[' + i + '] = q[' + (i - 1) + ']')); } }
+          b[0] = l; rows.push(row('q[0] = last', b.slice(), [0], [], back ? 'put it at the start' : 'the first value was smeared everywhere'));
+          lines = [decl(a), 'int last = arr[arr.length - 1];', back ? 'for (int i = arr.length - 1; i > 0; i--) {' : 'for (int i = 1; i < arr.length; i++) {', '    arr[i] = arr[i - 1];', '}', 'arr[0] = last;', 'printArr(arr);'];
+          show(lines, fmt(b), back ? 'Rotate right reads behind (i - 1), so it copies backwards: each box is read before it is overwritten.' : 'Forwards, each box copies the box before it after that box was already overwritten.', rows);
+        }
+      } else if (act === 'merge'){
+        var bb = parse2(); if (!bb) return;
+        var sortedA = true, sortedB = true;
+        for (i = 0; i < n - 1; i++) if (a[i] > a[i + 1]) sortedA = false;
+        for (i = 0; i < bb.length - 1; i++) if (bb[i] > bb[i + 1]) sortedB = false;
+        if (!sortedA || !sortedB){ show([decl(a), 'int[] b = ' + fmt(bb) + ';'], '', 'merge needs two arrays that are already sorted from small to big. ' + (!sortedA ? 'arr' : 'b') + ' is not.', []); return; }
+        var res = [], x = 0, y = 0, both = a.concat(['|']).concat(bb);
+        function mrow(lbl, tookA, tookB, cmpA, cmpB, note){
+          var hits = [], diffs = [];
+          if (tookA !== null) hits.push(tookA); if (tookB !== null) hits.push(n + 1 + tookB);
+          if (cmpA !== null) diffs.push(cmpA); if (cmpB !== null) diffs.push(n + 1 + cmpB);
+          var r = row(lbl, both, hits, diffs, note);
+          var cells = r.querySelectorAll('.cell');
+          for (var q = 0; q < cells.length; q++){
+            var ixs = cells[q].querySelector('.ix'); if (ixs) ixs.remove();
+            if (q === n) cells[q].className = 'cell sp';
+            else if (hits.indexOf(q) === -1 && diffs.indexOf(q) === -1 && ((q < n && q < x) || (q > n && q - n - 1 < y))) cells[q].className = 'cell ghost';
+          }
+          return r;
+        }
+        while (x < n && y < bb.length){
+          if (a[x] <= bb[y]){ res.push(a[x]); rows.push(mrow('k = ' + (res.length - 1), x, null, null, y, a[x] + ' <= ' + bb[y] + ' → take ' + a[x])); x++; }
+          else { res.push(bb[y]); rows.push(mrow('k = ' + (res.length - 1), null, y, x, null, a[x] + ' > ' + bb[y] + ' → take ' + bb[y])); y++; }
+        }
+        while (x < n){ res.push(a[x]); rows.push(mrow('rest of a', x, null, null, null, 'copy ' + a[x])); x++; }
+        while (y < bb.length){ res.push(bb[y]); rows.push(mrow('rest of b', null, y, null, null, 'copy ' + bb[y])); y++; }
+        show(['int[] a = ' + fmt(a) + ';', 'int[] b = ' + fmt(bb) + ';', 'printArr(merge(a, b));'], fmt(res), 'Left of the bar: arr; right: b. Green: the value taken. Amber: the one it was compared with. Striped: already used.', rows);
+      }
     }
     lab.querySelectorAll('[data-act]').forEach(function(b){ b.addEventListener('click', function(){ run(b.dataset.act); }); });
     inp.addEventListener('change', function(){ var a = parse(); if (a){ code.textContent = decl(a); out.textContent = ''; why.textContent = 'New array, length ' + a.length + '. Pick an algorithm.'; view.textContent = ''; } });
-    run('rev');
+    run(lab.dataset.start || 'rev');
   })(labs[z]);
 })();
